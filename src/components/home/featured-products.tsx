@@ -6,6 +6,7 @@ import { SectionTitle } from "../section-title";
 
 export async function FeaturedProducts() {
   const produtos = await maisVendidos();
+  if (produtos.length === 0) return null;
 
   return (
     <section id="destaques" aria-labelledby="destaques-titulo" className="scroll-mt-20 bg-ivory">

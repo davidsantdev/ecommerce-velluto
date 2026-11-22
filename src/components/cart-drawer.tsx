@@ -30,12 +30,12 @@ export function CartDrawer({ modo }: { modo: ModoCheckout }) {
   const { sacola, quantidade, subtotal } = carrinho;
   const [entrega] = useEntrega();
   const itensPrazo = sacola.linhas.map((l) => ({ origem: l.origem, prazoFornecedor: l.prazoFornecedor }));
-  const estimativa = useEstimativa(itensPrazo);
+  const freteGratis = loja.freteGratis.ativo && subtotal >= loja.freteGratis.aPartirDe;
+  const estimativa = useEstimativa(itensPrazo, { pecas: quantidade, freteGratis });
   const [etapa, setEtapa] = useState<"sacola" | "whatsapp" | "enviado">("sacola");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
 
-  const freteGratis = loja.freteGratis.ativo && subtotal >= loja.freteGratis.aPartirDe;
   const local = estimativa?.atendimentoLocal ?? false;
   const preferirWhatsapp = modo === "whatsapp" || local;
 
@@ -161,6 +161,8 @@ export function CartDrawer({ modo }: { modo: ModoCheckout }) {
           <Presente />
           <DeliveryEstimator
             itens={itensPrazo}
+            pecas={quantidade}
+            freteGratis={freteGratis}
             notaValor={
               modo === "shopify" ? "O valor do frete aparece no pagamento." : "O valor do frete a gente combina no WhatsApp."
             }
@@ -416,10 +418,10 @@ function FinalizarWhatsapp({
   onEnviado: () => void;
   freteGratis: boolean;
 }) {
-  const { sacola } = useSacola();
+  const { sacola, quantidade } = useSacola();
   const [entrega] = useEntrega();
   const itensPrazo = sacola.linhas.map((l) => ({ origem: l.origem, prazoFornecedor: l.prazoFornecedor }));
-  const estimativa = useEstimativa(itensPrazo);
+  const estimativa = useEstimativa(itensPrazo, { pecas: quantidade, freteGratis });
   const [nome, setNome] = useState("");
   const [pagamento, setPagamento] = useState("Pix");
   const [opcaoId, setOpcaoId] = useState<string>("");

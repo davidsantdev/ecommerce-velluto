@@ -17,6 +17,9 @@ export const loja = {
   /** Prazo padrão do fornecedor (dropshipping) quando a peça não informa o dela. */
   prazoFornecedorPadrao: { min: 3, max: 7 },
 
+  /** Embalagem usada na cotação do Melhor Envio (caixa pequena de lingerie). */
+  pacote: { alturaCm: 6, larguraCm: 12, comprimentoCm: 17, pesoBaseKg: 0.1, pesoPorPecaKg: 0.15 },
+
   /**
    * Cidades atendidas pelo WhatsApp com entrega combinada (motoboy ou retirada).
    * Faixas de CEP pelos 5 primeiros dígitos. Conferir com o sócio.

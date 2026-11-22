@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { adicionarItemAction } from "@/app/actions/listas";
 import type { Produto } from "@/lib/catalogo/tipos";
@@ -67,6 +67,17 @@ export function VariantPicker({ produto, top, children }: Props) {
   const [esgotado, setEsgotado] = useState<string | null>(null);
   const [adicionado, setAdicionado] = useState(false);
   const [listaMsg, setListaMsg] = useState("");
+
+  // Meta: "viu a peça" (só envia se a cliente aceitou os cookies de marketing).
+  useEffect(() => {
+    rastrear("ViewContent", {
+      content_ids: [produto.id],
+      content_name: produto.titulo,
+      content_type: "product_group",
+      value: produto.preco,
+      currency: "BRL",
+    });
+  }, [produto.id, produto.titulo, produto.preco]);
 
   function escolherTamanho(t: string) {
     setAviso("");
@@ -250,7 +261,11 @@ export function VariantPicker({ produto, top, children }: Props) {
         {/* No celular o botão fica preso embaixo da tela, sempre à vista. */}
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-wine-900/10 bg-ivory/95 p-3 pr-22 backdrop-blur-sm md:static md:border-0 md:bg-transparent md:p-0 md:pr-0 md:backdrop-blur-none">
           <span className="shrink-0 font-serif text-xl text-wine-800 md:hidden">{formatarPreco(produto.preco)}</span>
-          <button type="button" onClick={colocarNaSacola} className={buttonClasses("wine", "h-12 flex-1 py-0")}>
+          <button
+            type="button"
+            onClick={colocarNaSacola}
+            className={buttonClasses("wine", "h-12 flex-1 md:gap-2.5 md:px-7 md:text-[0.7rem] md:tracking-[0.22em]", "sm")}
+          >
             {adicionado ? <CheckIcon className="size-4" /> : <BagIcon className="size-4" />}
             {adicionado ? "na sacola!" : "adicionar à sacola"}
           </button>

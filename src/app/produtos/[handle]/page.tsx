@@ -13,7 +13,8 @@ import { imagensAbsolutas, jsonLdProduto, scriptJsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const produtos = await listarProdutos();
-  return produtos.map((p) => ({ handle: p.handle }));
+  // Loja ainda sem produtos: o Next exige ao menos um exemplo (a página responde "não encontrada").
+  return produtos.length ? produtos.map((p) => ({ handle: p.handle })) : [{ handle: "__sem-produtos" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/produtos/[handle]">): Promise<Metadata> {

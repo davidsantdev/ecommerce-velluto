@@ -11,9 +11,15 @@ const variants = {
 
 export type ButtonVariant = keyof typeof variants;
 
+const tamanhos = {
+  md: "gap-2.5 px-7 py-3.5 text-[0.7rem] tracking-[0.22em]",
+  /** Para espaços apertados no celular (aviso de cookies, barra de compra). */
+  sm: "gap-2 px-4 py-2.5 text-[0.64rem] tracking-[0.14em] whitespace-nowrap",
+};
+
 /** Classes do botão em cápsula do site (para usar também em <button>). */
-export function buttonClasses(variant: ButtonVariant = "wine", className = "") {
-  return `inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors ${variants[variant]} ${className}`;
+export function buttonClasses(variant: ButtonVariant = "wine", className = "", tamanho: keyof typeof tamanhos = "md") {
+  return `inline-flex items-center justify-center rounded-full font-medium uppercase transition-colors ${tamanhos[tamanho]} ${variants[variant]} ${className}`;
 }
 
 type ButtonLinkProps = {

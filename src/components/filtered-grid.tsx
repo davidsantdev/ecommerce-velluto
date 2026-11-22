@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 
 import { nomesTipo } from "@/lib/catalogo/nomes";
 import type { Produto } from "@/lib/catalogo/tipos";
-import { FilterIcon } from "./icons";
+import { contact, external, whatsappLink } from "@/lib/site";
+import { buttonClasses } from "./button-link";
+import { FilterIcon, InstagramIcon, WhatsAppIcon } from "./icons";
 import { ProductCard } from "./product-card";
 
 type Ordem = "destaques" | "menor" | "maior";
@@ -60,6 +62,26 @@ export function FilteredGrid({ produtos }: { produtos: Produto[] }) {
   };
   const toggle = (value: string, current: string | null, set: (v: string | null) => void) =>
     set(current === value ? null : value);
+
+  if (produtos.length === 0) {
+    return (
+      <div className="flex flex-col items-center py-16 text-center">
+        <p className="font-serif text-3xl text-wine-800 italic">novidades chegando em breve</p>
+        <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink/70">
+          Estamos preparando as peças desta coleção. Enquanto isso, chame a gente no WhatsApp ou veja as novidades no
+          Instagram.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <a href={whatsappLink()} {...external} className={buttonClasses("wine")}>
+            <WhatsAppIcon className="size-4" /> falar no WhatsApp
+          </a>
+          <a href={contact.instagramUrl} {...external} className={buttonClasses("outline-wine")}>
+            <InstagramIcon className="size-4" /> {contact.instagramHandle}
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

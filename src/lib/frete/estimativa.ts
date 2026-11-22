@@ -47,6 +47,14 @@ export type OpcaoEntrega = {
   dataMin: string;
   dataMax: string;
   chega?: Chegada;
+  /** Valor do frete (só com a cotação real do Melhor Envio). 0 = grátis. */
+  preco?: number;
+};
+
+/** Cotação real (Melhor Envio) para as peças de pronta entrega: substitui as médias. */
+export type CotacaoReal = {
+  rapida: { nome: string; preco: number; diasMin: number; diasMax: number } | null;
+  economica: { nome: string; preco: number; diasMin: number; diasMax: number } | null;
 };
 
 export type Estimativa = {
@@ -82,11 +90,16 @@ export function estimarEntrega({
   itens,
   dataDesejada,
   agora = new Date(),
+  cotacao,
+  freteGratis = false,
 }: {
   cep: string;
   itens: ItemPrazo[];
   dataDesejada?: string;
   agora?: Date;
+  cotacao?: CotacaoReal | null;
+  /** O pedido já chegou no frete grátis (vale para a opção econômica). */
+  freteGratis?: boolean;
 }): Estimativa | null {
   const limpo = limparCep(cep);
   const uf = ufDoCep(limpo);
@@ -104,7 +117,8 @@ export function estimarEntrega({
     for (const item of itens) {
       const preparo =
         item.origem === "estoque" ? loja.preparoDias : (item.prazoFornecedor ?? loja.prazoFornecedorPadrao);
-      const [tMin, tMax] = transito(uf, item.origem)[servico];
+      const real = item.origem === "estoque" ? (servico === 0 ? cotacao?.rapida : cotacao?.economica) : null;
+      const [tMin, tMax] = real ? [real.diasMin, real.diasMax] : transito(uf, item.origem)[servico];
       const itemMin = somarDiasUteis(inicio, preparo.min + tMin);
       const itemMax = somarDiasUteis(inicio, preparo.max + tMax);
       if (itemMin > min) min = itemMin;
@@ -135,16 +149,18 @@ export function estimarEntrega({
   opcoes.push({
     id: "rapida",
     nome: "Mais rápida",
-    detalhe: "SEDEX ou transportadora expressa",
+    detalhe: cotacao?.rapida?.nome || "SEDEX ou transportadora expressa",
     ...rapida,
     chega: chegaATempo(rapida.dataMin, rapida.dataMax, dataDesejada),
+    preco: cotacao?.rapida?.preco,
   });
   opcoes.push({
     id: "economica",
     nome: "Mais econômica",
-    detalhe: "PAC ou transportadora econômica",
+    detalhe: cotacao?.economica?.nome || "PAC ou transportadora econômica",
     ...economica,
     chega: chegaATempo(economica.dataMin, economica.dataMax, dataDesejada),
+    preco: cotacao?.economica ? (freteGratis ? 0 : cotacao.economica.preco) : undefined,
   });
 
   return {

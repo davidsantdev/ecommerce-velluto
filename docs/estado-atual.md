@@ -1,103 +1,148 @@
 # Estado atual: loja Donna Velluto
 
-Última atualização: 21/11/2026, etapa (a) com o visual e as animações do site atual.
+Última atualização: 22/11/2026. Passo a passo de configuração e do dia a dia: [operacao.md](operacao.md).
 
 ## Resumo
 
-- **Marca:** o nome é "Donna Velluto"; no logo aparece "VELLUTO" + "lingerie • sleepwear • swimwear".
+- **Marca:** o nome é "Donna Velluto"; no site aparece "VELLUTO" + "lingerie • sleepwear • swimwear".
 - **Cidade:** Novo Repartimento (PA). WhatsApp (94) 99131-8190. Instagram @donnavelluto.
-- **Site atual (no ar):** www.donnavelluto.com.br, página única em Next.js com pedidos pelo WhatsApp (feito pelo
-  sócio). Código na pasta `Documents/velluto`, publicado na **Vercel** (projeto `velluto`). Domínio registrado na
-  **HostGator**, que guarda o DNS (registro A em `@` e CNAME em `www` apontando para a Vercel).
-  O site novo deve substituí-lo quando estiver pronto (a confirmar).
-- **Site novo:** Next.js 16.4 (App Router, Cache Components ligado), TypeScript, Tailwind 4. Ainda **sem Shopify**:
-  usa o catálogo de demonstração em `src/lib/catalogo/demo.ts`.
+- **Site atual (no ar):** www.donnavelluto.com.br, página única com pedidos pelo WhatsApp (feita pelo sócio).
+  Código em `Documents/velluto`, publicado na **Vercel** (projeto `velluto`). Domínio na **HostGator**, com o
+  DNS (A em `@` e CNAME em `www`) apontando para a Vercel.
+- **Loja nova (esta pasta):** Next.js 16.4 (App Router, Cache Components), TypeScript, Tailwind 4, com o visual
+  e as animações do site atual. **Ainda não publicada.**
+- **Modo atual: demonstração.** Usa o catálogo de exemplo (`src/lib/catalogo/demo.ts`) e fecha pedidos pelo
+  WhatsApp. As chaves da Shopify real já estão no `.env.local`, comentadas: tirando o `# `, o site passa a usar
+  os produtos e o checkout da Shopify (testado com a loja real vazia e com a loja de exemplo da Shopify).
+
+## Shopify (feito em 22/11/2026, pelo navegador do sócio)
+
+- Loja `bqfjct-up.myshopify.com` (id 100457218366), e-mail donnavelluto@gmail.com, endereço em Novo Repartimento.
+- Nome trocado de "Minha loja" para **Donna Velluto**. Plano Basic (R$ 5/mês até 23/02/2027).
+- Canal **Headless** instalado, vitrine "Donna Velluto Headless"; token público conferido (lê produtos, tags,
+  coleções e cria carrinho/checkout).
+- **10 coleções criadas**, com os identificadores que o site usa: lingerie, sleepwear, moda-praia, noiva,
+  premium, sexshop, cha-de-lingerie, noiva-e-lua-de-mel, presente, dia-a-dia.
+- Contas de cliente novas já ativas: `https://shopify.com/100457218366/account`.
+- **Não mexi:** pagamentos, frete, políticas (salvar pede aceitar o aviso da Shopify), domínio, produtos.
+- Apps personalizados agora são criados no Dev Dashboard; por isso o site também aceita Redis (Upstash pela
+  Vercel) para guardar listas e avisos.
 
 ## Etapas
 
 | Etapa | Situação |
 | --- | --- |
-| (a) Base do site com catálogo de demonstração | **Feita** |
-| (b) Produto com tamanhos, guia de medidas e carrinho | A fazer (precisa da Shopify ligada) |
-| (c) Frete e prazo | A fazer |
-| (d) Login, minha conta e meus tamanhos | A fazer |
-| (e) Lista do chá de lingerie | A fazer |
-| (f) Trocas e páginas institucionais | A fazer |
-| (g) Pixel e medição | A fazer |
-| (h) Publicação | A fazer |
+| (a) Base com catálogo de demonstração | Feita |
+| (b) Produto, tamanhos, guia de medidas e sacola | Feita (sacola local; checkout Shopify pronto para ligar) |
+| (c) Frete e prazo | Feita (prazos estimados por CEP; valor real liga com o token do Melhor Envio) |
+| (d) Login, minha conta e meus tamanhos | Feita (login/pedidos pela conta da Shopify; tamanhos, favoritos e listas no site) |
+| (e) Lista do chá de lingerie | Feita (criar, link público, presentear, reservar, comprado pelo webhook) |
+| (f) Trocas e páginas institucionais | Feita (textos para o sócio revisar) |
+| (g) Pixel e medição | Feita (falta o ID do Pixel e o token da API de Conversões) |
+| (h) Publicação | Falta: GitHub, Vercel e chaves (dependem do sócio) |
 
-## Visual (vem do site atual)
+## O que existe
 
-Copiado da pasta `Documents/velluto` e adaptado para a loja:
+- **Início:** topo de veludo com o emblema, "nossas linhas", presentes de Natal, peças em destaque, "para cada
+  momento", garantias, "seu pedido", sobre, frase, Instagram e rodapé.
+- **Coleções** com filtros (tamanho, cor, tipo, preço, só pronta entrega) e ordenação. **Busca.**
+- **Produto:** galeria, cor e tamanho (esgotado riscado, toque abre "me avise quando voltar"), guia de medidas
+  com calculadora e desenho, "seu tamanho" já escolhido, favoritar, selo pronta entrega ou sob encomenda com
+  prazo, "Quando você precisa receber?" (CEP + data), complete o conjunto, botão de compra fixo no celular,
+  dados estruturados para o Google.
+- **Sacola lateral:** quantidade, barra de frete grátis, sugestões (conjunto e "garante o frete grátis"),
+  presente com bilhete e "sem preço no pacote", prazo por CEP e data, finalizar pela Shopify ou pelo WhatsApp
+  (mensagem pronta). Cliente da região com peças de pronta entrega é levada ao WhatsApp.
+- **Minha conta:** pedidos (página da Shopify), meus tamanhos, favoritos, minhas listas, "quero trocar".
+- **Chá de lingerie:** página explicativa, criar lista (data, tamanhos, entrega na casa da noiva ou não), link
+  secreto de edição, link público para as convidadas, presentear no tamanho certo, peça reservada/comprada some
+  para as outras. Endereço e contato da noiva não aparecem para as convidadas.
+- **Ajuda e políticas:** guia de medidas, entregas e prazos, trocas e devoluções, perguntas frequentes, sobre,
+  contato, privacidade (LGPD) e termos.
+- **Medição:** aviso de cookies; Pixel só depois do aceite (PageView, ViewContent, AddToCart, InitiateCheckout,
+  AddToWishlist); UTMs, fbclid, _fbc e _fbp vão para o pedido; API de Conversões no webhook de pagamento com
+  deduplicação pelo número do pedido; feed Google/Meta em `/feeds/produtos.xml`; `sitemap.xml` e `robots.txt`.
 
-- Paleta (vinho, dourado, blush, marfim, creme, areia) e fontes Cormorant Garamond, Jost e Allura (manuscrita).
-- Textura de veludo (`.velvet`, `.grain`), ondas entre seções (`wave.tsx`), emblema em SVG que se desenha
-  (`emblem.tsx`), estrelinhas e divisores (`ornaments.tsx`), títulos "manuscrito + caixa alta" (`section-title.tsx`).
-- Animações (`src/app/motion.css`): brilho dourado nas letras, luz passando no veludo, revelação ao rolar, reflexo
-  nas fotos, barra de progresso de leitura, faixa de avisos correndo e botão do WhatsApp pulsando. Com "reduzir
-  movimento" ligado no celular, tudo fica parado e visível.
-- Tema de Natal (`src/app/natal.css` + `natal` em `src/lib/site.ts`): neve dourada, bolinhas no topo e a seção
-  "presentes de natal". **Depois das festas, mude `natal.ativo` para `false`.**
-- Fotos reais das peças e do Instagram em `src/assets/` (as peças de demonstração sem foto mostram o emblema).
-- Diferenças em relação ao site atual: a revelação ao rolar também funciona quando a página troca sem recarregar
-  (`reveal-observer.tsx`, com rede de segurança ao rolar), e o menu do celular é um painel de veludo.
+## Decisões tomadas (técnicas)
 
-## O que já existe
+- **Sexshop:** no site (pedido do sócio), mas fora da página inicial, da faixa de coleções do topo, da busca, do
+  Google (`noindex`) e do feed do Meta. Aparece só no menu do celular e no rodapé.
+- **Estoque próprio x dropshipping:** tag `fornecedor` + `prazo:3-6` na Shopify. O prazo do site soma o preparo
+  (1 a 2 dias úteis) ou o prazo do fornecedor + o transporte.
+- **Onde ficam as listas do chá e os avisos de estoque:** Redis grátis (Upstash, criado dentro da Vercel) é o
+  caminho recomendado: dois cliques e funciona na Vercel. Alternativas: metaobjetos da Shopify (exige app no
+  Dev Dashboard) ou arquivo do servidor (`.data/`, só computador ou VPS). O site escolhe sozinho pelo que estiver
+  configurado.
+- **Login:** contas novas da Shopify (código por e-mail), abertas pela "Minha conta". Integrar a Customer Account
+  API dentro do site fica para depois de a loja estar no ar.
+- **Frete no checkout:** o plano Basic da Shopify não tem frete calculado por transportadora. Saídas: app Gadol +
+  Melhor Envio (o Melhor Envio diz que funciona em todos os planos, sem custo; confirmar) ou tabela por região e
+  peso. Detalhes em operacao.md, item 2.7.
+- **Pix:** usar o modo "Pix personalizado" do app Mercado Pago (prazo configurável). O modo "sem redirecionamento"
+  vence em 7 minutos.
+- **Sem urgência falsa, sem preço "de/por" inventado, sem avaliações inventadas** (seção de avaliações só com app
+  de avaliações reais).
 
-- Início: topo de veludo com o emblema, "nossas linhas", presentes de Natal, peças em destaque, "para cada momento"
-  (chá de lingerie, noiva e lua de mel, presente, dia a dia), garantias, "seu pedido", sobre a VELLUTO, frase,
-  Instagram e rodapé.
-- Coleções (`/colecoes/[handle]`) com topo de veludo, filtros de tamanho, cor, tipo, preço e "só pronta entrega",
-  e ordenação.
-- Produto (`/produtos/[handle]`): galeria, cor, tamanho (esgotado riscado), selo pronta entrega ou fornecedor com
-  prazo, "Complete o conjunto" (sutiã e calcinha do mesmo modelo vendidos separados), relacionados.
-  O botão hoje é "Pedir pelo WhatsApp" com a peça, cor e tamanho já escritos; vira "Adicionar à sacola" na etapa (b).
-- Busca (`/busca?q=`), página 404, menu de celular, botão fixo de WhatsApp.
+## A confirmar com o sócio (está no site como sugestão)
 
-## Decisões tomadas
+- Frete grátis a partir de **R$ 199** na opção econômica (`src/lib/loja.ts`).
+- Troca de tamanho em **7 dias**; frete da primeira troca grátis? (hoje o texto diz "a gente combina").
+- "A pessoa que ganhou de presente pode trocar o tamanho" e "reenvio por endereço errado tem frete à parte"
+  (página de trocas/entregas).
+- Cidades atendidas pelo WhatsApp: Novo Repartimento, Tucuruí, Breu Branco, Pacajá, Jacundá, Goianésia do Pará
+  e Itupiranga (faixas de CEP em `src/lib/loja.ts`).
+- Tabela de medidas padrão (conferir peça por peça com a do fornecedor).
+- Ainda **não** está no site (esperando confirmação): embalagem discreta, preço da embalagem de presente,
+  parcelas sem juros, formas de pagamento específicas.
 
-- **Sexshop entra no site** (pedido do sócio), mas: fica fora da página inicial, da faixa de coleções do topo e da
-  busca (aparece só no menu do celular e no rodapé), as páginas têm `noindex`,
-  e o produto tem a marca `adulto: true` para ficar fora do catálogo/feed do Meta e das páginas de anúncio
-  (o Meta reprova esses produtos e pode restringir a conta).
-- **Estoque próprio x fornecedor:** cada produto tem `origem` ("estoque" ou "fornecedor") e, no fornecedor,
-  `prazoFornecedor`. Na Shopify isso vai virar uma tag ou metacampo.
-- **Clientes da região:** quando a peça é de pronta entrega e a cliente é de Novo Repartimento e região, o site manda
-  para o WhatsApp (a regra completa por CEP entra na etapa (c)).
-- **Nada de urgência falsa nem preço "de/por" inventado.** Sem seção de avaliações até termos avaliações reais.
+## Pendências do sócio
 
-## Textos que ainda precisam de confirmação (não escrever no site antes)
+- [ ] Cadastrar os produtos na Shopify (operacao.md, item 2.5) e tirar o `# ` das linhas da Shopify no `.env.local`.
+- [ ] Mercado Pago com Pix "personalizado" e decisão das parcelas (2.6).
+- [ ] Escolher a saída do frete (2.7) e, se quiser o valor no site, o token do Melhor Envio.
+- [ ] Pixel e token da API de Conversões (3).
+- [ ] GitHub: criar o repositório privado vazio `donna-velluto` (para eu enviar o código).
+- [ ] Vercel: criar o projeto e, no lançamento, trocar o domínio (5).
+- [ ] CNPJ ou CPF e e-mail de contato (aparecem na política de privacidade e nos termos: `src/lib/loja.ts`).
+- [ ] Revisar os textos das políticas.
 
-- Embalagem discreta (caixa sem marca de lingerie por fora).
-- Embalagem de presente: cobrada ou não, e quanto.
-- Primeira troca de tamanho com frete grátis.
-- Formas de pagamento e parcelas (depende do Mercado Pago).
-- Valor do frete grátis.
+## Checklist antes de vender
 
-## Pendências do sócio (quando der)
-
-- Tamanhos e faixa de preço reais; fotos (próprias ou do fornecedor).
-- CNPJ ou CPF.
-- Hospedagem: o site atual já está na Vercel; sugestão é publicar o novo lá também e trocar quando estiver pronto
-  (confirmar com o sócio).
-- Shopify: ligar o conector da Shopify no Claude (ou a extensão do Chrome) para eu acessar a loja.
-- GitHub: criar o repositório privado (ou instalar o GitHub CLI) para o push.
+- [ ] Domínio próprio apontando para o site e para o checkout
+- [ ] Pagamento testado (Pix e cartão) com um pedido real de valor baixo, depois estornado
+- [ ] Frete testado para a nossa cidade, para o estado e para o outro lado do Brasil
+- [ ] Guia de medidas conferido peça por peça com a tabela do fornecedor
+- [ ] Lista de presentes testada do início ao fim (já testada no modo demonstração: criar, compartilhar,
+      presentear, reservar e marcar como comprado pelo webhook)
+- [ ] E-mails da Shopify em português e com a nossa marca
+- [ ] Políticas (trocas, privacidade, entregas) publicadas
+- [ ] Pixel e API de Conversões conferidos no Gerenciador de Eventos
+- [ ] Teste completo no celular, do anúncio até o "pedido confirmado"
 
 ## IDs e contas
 
 - Shopify: (a preencher)
 - Meta (Pixel, Catálogo): (a preencher)
-- Domínio: www.donnavelluto.com.br (registrado na HostGator; hoje aponta para a Vercel, projeto `velluto`)
-- GitHub: (a preencher)
+- Domínio: www.donnavelluto.com.br (HostGator; aponta para a Vercel, projeto `velluto`)
+- GitHub do site atual: davidsantdev/velluto. Loja nova: (repositório a criar)
 
 ## Comandos
 
 ```bash
-npm install          # instala as dependências (só na primeira vez)
-npm run dev          # site em modo de desenvolvimento: http://localhost:3000
-npx next typegen     # gera os tipos das rotas (rode antes do tsc numa pasta nova)
-npx tsc --noEmit     # confere os tipos
-npx eslint           # confere o código
-npm run build        # gera a versão de produção
-npm run start        # roda a versão de produção
+npm install                 # instala as dependências (só na primeira vez)
+npm run dev                 # site em modo de desenvolvimento: http://localhost:3000
+npm run verificar           # tipos + lint + build (rodar antes de publicar)
+npm run build && npm start  # versão de produção
+npm run shopify:configurar  # cria metaobjetos e webhooks na Shopify (uma vez, com o .env.local pronto)
 ```
+
+## Onde mexer
+
+| O quê | Onde |
+| --- | --- |
+| WhatsApp, Instagram, avisos da faixa, Natal | `src/lib/site.ts` |
+| Frete grátis, preparo, cidades da região, trocas, empresa | `src/lib/loja.ts` |
+| Tabelas de medidas | `src/lib/medidas.ts` |
+| Prazos estimados por região | `src/lib/frete/estimativa.ts` |
+| Catálogo de demonstração | `src/lib/catalogo/demo.ts` |
+| Textos das políticas | `src/app/trocas-e-devolucoes`, `entregas-e-prazos`, `privacidade`, `termos`... |

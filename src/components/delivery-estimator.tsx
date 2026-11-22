@@ -1,10 +1,18 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
+import { cotarFreteAction } from "@/app/actions/frete";
+import { formatarPreco } from "@/lib/format";
 import { mascararCep, nomesUF } from "@/lib/frete/cep";
 import { dataCurta, hojeEmBelem, somarDias } from "@/lib/frete/datas";
-import { estimarEntrega, type Chegada, type Estimativa, type ItemPrazo } from "@/lib/frete/estimativa";
+import {
+  estimarEntrega,
+  type Chegada,
+  type CotacaoReal,
+  type Estimativa,
+  type ItemPrazo,
+} from "@/lib/frete/estimativa";
 import { useHidratado } from "@/lib/local";
 import { useEntrega } from "@/lib/sacola";
 import { CalendarIcon, PinIcon } from "./icons";
@@ -15,33 +23,77 @@ const SELO: Record<Chegada, { texto: string; classe: string }> = {
   nao: { texto: "não chega a tempo", classe: "bg-[#f6e0e0] text-[#8e1426]" },
 };
 
-export function useEstimativa(itens: ItemPrazo[]): Estimativa | null {
+// Uma cotação por CEP e quantidade, compartilhada entre a página e a sacola.
+const cotacoes = new Map<string, Promise<CotacaoReal | null>>();
+function cotar(cep: string, pecas: number) {
+  const chave = `${cep}:${pecas}`;
+  if (!cotacoes.has(chave)) cotacoes.set(chave, cotarFreteAction(cep, pecas).catch(() => null));
+  return cotacoes.get(chave)!;
+}
+
+/** Cotação real do Melhor Envio para o CEP (null enquanto não chega ou se não estiver ligado). */
+function useCotacao(cep: string, pecas: number) {
+  const [resultado, setResultado] = useState<{ chave: string; valor: CotacaoReal | null } | null>(null);
+  const chave = `${cep}:${pecas}`;
+  useEffect(() => {
+    if (cep.length !== 8) return;
+    let ativo = true;
+    cotar(cep, pecas).then((valor) => {
+      if (ativo) setResultado({ chave: `${cep}:${pecas}`, valor });
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [cep, pecas]);
+  return resultado?.chave === chave ? resultado.valor : null;
+}
+
+export function useEstimativa(
+  itens: ItemPrazo[],
+  { pecas = itens.length, freteGratis = false }: { pecas?: number; freteGratis?: boolean } = {},
+): Estimativa | null {
   const [entrega] = useEntrega();
   const hidratado = useHidratado();
+  const cotacao = useCotacao(entrega.cep, Math.max(1, pecas));
   const chave = itens.map((i) => `${i.origem}${i.prazoFornecedor?.min ?? ""}${i.prazoFornecedor?.max ?? ""}`).join(",");
   return useMemo(
     () =>
       hidratado && entrega.cep
-        ? estimarEntrega({ cep: entrega.cep, itens, dataDesejada: entrega.dataDesejada || undefined })
+        ? estimarEntrega({
+            cep: entrega.cep,
+            itens,
+            dataDesejada: entrega.dataDesejada || undefined,
+            cotacao,
+            freteGratis,
+          })
         : null,
     // `chave` resume os itens; recalcular só quando mudam de verdade.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hidratado, entrega.cep, entrega.dataDesejada, chave],
+    [hidratado, entrega.cep, entrega.dataDesejada, chave, cotacao, freteGratis],
   );
 }
 
 type Props = {
   itens: ItemPrazo[];
+  pecas?: number;
+  freteGratis?: boolean;
   /** Texto sobre o valor do frete, que muda se o pagamento é pelo site ou pelo WhatsApp. */
   notaValor: string;
   titulo?: string;
 };
 
 /** "Quando você precisa receber?": CEP + data, e quais entregas chegam a tempo. */
-export function DeliveryEstimator({ itens, notaValor, titulo = "Quando você precisa receber?" }: Props) {
+export function DeliveryEstimator({
+  itens,
+  pecas,
+  freteGratis,
+  notaValor,
+  titulo = "Quando você precisa receber?",
+}: Props) {
   const [entrega, definirEntrega] = useEntrega();
   const hidratado = useHidratado();
-  const estimativa = useEstimativa(itens);
+  const estimativa = useEstimativa(itens, { pecas, freteGratis });
+  const temPreco = estimativa?.opcoes.some((o) => o.preco !== undefined);
   const idCep = useId();
   const idData = useId();
   const hoje = hidratado ? hojeEmBelem() : undefined;
@@ -96,7 +148,14 @@ export function DeliveryEstimator({ itens, notaValor, titulo = "Quando você pre
             {estimativa.opcoes.map((opcao) => (
               <li key={opcao.id} className="rounded-xl bg-ivory px-3 py-2.5 ring-1 ring-wine-900/10">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <span className="text-sm font-medium text-ink">{opcao.nome}</span>
+                  <span className="text-sm font-medium text-ink">
+                    {opcao.nome}
+                    {opcao.preco !== undefined && (
+                      <span className="ml-2 font-normal text-wine-700">
+                        {opcao.preco === 0 ? "grátis" : formatarPreco(opcao.preco)}
+                      </span>
+                    )}
+                  </span>
                   {opcao.chega && (
                     <span className={`rounded-full px-2.5 py-0.5 text-[0.65rem] font-medium ${SELO[opcao.chega].classe}`}>
                       {SELO[opcao.chega].texto}
@@ -123,7 +182,9 @@ export function DeliveryEstimator({ itens, notaValor, titulo = "Quando você pre
               Para essa data está apertado. Chame a gente no WhatsApp que a gente vê o que dá para fazer.
             </p>
           )}
-          <p className="text-[0.7rem] leading-relaxed text-ink/55">Prazos estimados em dias úteis. {notaValor}</p>
+          <p className="text-[0.7rem] leading-relaxed text-ink/55">
+            {temPreco ? "Valores e prazos para o seu CEP, em dias úteis." : `Prazos estimados em dias úteis. ${notaValor}`}
+          </p>
         </div>
       )}
     </div>

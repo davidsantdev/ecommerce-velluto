@@ -77,14 +77,10 @@ export function AvisoCookies() {
         </Link>
       </p>
       <div className="mt-2.5 flex gap-2">
-        <button type="button" onClick={() => escolher(true)} className={buttonClasses("wine", "flex-1 px-4 py-2.5")}>
+        <button type="button" onClick={() => escolher(true)} className={buttonClasses("wine", "flex-1", "sm")}>
           aceitar
         </button>
-        <button
-          type="button"
-          onClick={() => escolher(false)}
-          className={buttonClasses("outline-wine", "flex-1 px-4 py-2.5")}
-        >
+        <button type="button" onClick={() => escolher(false)} className={buttonClasses("outline-wine", "flex-1", "sm")}>
           só os essenciais
         </button>
       </div>

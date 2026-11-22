@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "shopify:configurar": "node --env-file=.env.local scripts/configurar-shopify.mjs",
+    "verificar": "next typegen && tsc --noEmit && eslint && next build"
   },
   "dependencies": {
     "next": "16.4.6",
