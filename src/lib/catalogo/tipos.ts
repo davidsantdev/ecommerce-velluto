@@ -79,4 +79,6 @@ export type Colecao = {
   adulto?: boolean;
   /** Existe na Shopify mas não aparece nos menus. */
   oculta?: boolean;
+  /** false = fica fora de "para cada momento" na página inicial (ex.: datas sazonais). */
+  naInicio?: boolean;
 };

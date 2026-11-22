@@ -8,7 +8,7 @@ import { SectionTitle } from "../section-title";
 
 /** Ocasiões em janelas de arco, como a moldura do emblema. */
 export async function Occasions() {
-  const ocasioes = await listarColecoes("ocasiao");
+  const ocasioes = (await listarColecoes("ocasiao")).filter((c) => c.naInicio !== false);
 
   return (
     <section aria-labelledby="momentos-titulo" className="bg-sand">

@@ -68,7 +68,7 @@ Não crie antes do lançamento: com o site antigo no ar, a Shopify recebe erro e
 | --- | --- |
 | Opções da variante | **Cor** e **Tamanho** (exatamente esses nomes). Estoque por tamanho e cor em cada variante. |
 | Tipo de produto | Conjunto, Sutiã, Calcinha, Body, Camisola, Pijama, Robe, Slip, Biquíni, Maiô, Saída de praia ou Sensual. Define o guia de medidas. |
-| Coleções | Já criadas (22/11/2026): Lingerie, Sleepwear, Moda praia, Noiva, Premium, Sexshop, Chá de lingerie, Noiva e lua de mel, Presente, Dia a dia. Coloque cada produto nas coleções certas. Não mude o identificador (URL) delas. |
+| Coleções | Já criadas (22/11/2026): Lingerie, Sleepwear, Moda praia, Noiva, Premium, Sexshop, Chá de lingerie, Noiva e lua de mel, Presente, Dia dos Namorados, Dia a dia. Coloque cada produto nas coleções certas. Não mude o identificador (URL) delas. |
 | Tag `fornecedor` | Peça de **dropshipping** (aparece como "sob encomenda"). |
 | Tag `prazo:3-6` | Dias úteis até o fornecedor postar (só nas peças `fornecedor`). |
 | Tag `modelo:aurora` | Junta sutiã e calcinha do mesmo modelo em "complete o conjunto". |

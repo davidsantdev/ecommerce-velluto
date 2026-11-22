@@ -21,8 +21,10 @@
 - Nome trocado de "Minha loja" para **Donna Velluto**. Plano Basic (R$ 5/mês até 23/02/2027).
 - Canal **Headless** instalado, vitrine "Donna Velluto Headless"; token público conferido (lê produtos, tags,
   coleções e cria carrinho/checkout).
-- **10 coleções criadas**, com os identificadores que o site usa: lingerie, sleepwear, moda-praia, noiva,
-  premium, sexshop, cha-de-lingerie, noiva-e-lua-de-mel, presente, dia-a-dia.
+- **11 coleções criadas**, com os identificadores que o site usa: lingerie, sleepwear, moda-praia, noiva,
+  premium, sexshop, cha-de-lingerie, noiva-e-lua-de-mel, presente, dia-dos-namorados, dia-a-dia.
+  "Dia dos Namorados" tem página própria (menu e rodapé), mas fica fora da página inicial até a época
+  (`naInicio: false` em `src/lib/catalogo/demo.ts`; mude para mostrar em maio e junho).
 - Contas de cliente novas já ativas: `https://shopify.com/100457218366/account`.
 - **Não mexi:** pagamentos, frete, políticas (salvar pede aceitar o aviso da Shopify), domínio, produtos.
 - Apps personalizados agora são criados no Dev Dashboard; por isso o site também aceita Redis (Upstash pela
