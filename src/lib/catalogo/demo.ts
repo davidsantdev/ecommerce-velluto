@@ -1,23 +1,67 @@
-// CATÁLOGO DE DEMONSTRAÇÃO. Nomes, preços e estoque são ilustrativos.
+// CATÁLOGO DE DEMONSTRAÇÃO. Preços e estoque são ilustrativos.
+// As fotos são as do site atual; as peças sem foto mostram o emblema.
 // Será trocado pelos produtos reais da Shopify.
-import type { Colecao, Cor, Produto, TipoPeca, Origem } from "./tipos";
+import calcinhas from "@/assets/pecas/calcinhas.jpg";
+import conjuntoEleonor from "@/assets/pecas/conjunto-eleonor.jpg";
+import linhaNoiva from "@/assets/pecas/linha-noiva.jpg";
+import linhaPremium from "@/assets/pecas/linha-premium.jpg";
+import pijamas from "@/assets/pecas/pijamas.jpg";
+import sexshop from "@/assets/pecas/sexshop.jpg";
+import eleonorDetalhe from "@/assets/instagram/eleonor-detalhe.jpg";
+import personalidade from "@/assets/instagram/personalidade.jpg";
+import pijamaChampanhe from "@/assets/instagram/pijama-champanhe.jpg";
+import rendaCoracoes from "@/assets/instagram/renda-coracoes.jpg";
+import type { Colecao, Cor, Imagem, Origem, Produto, TipoPeca } from "./tipos";
 
 const C = {
   preto: { nome: "Preto", hex: "#1d1517" },
   branco: { nome: "Branco", hex: "#f4efe8" },
-  vermelho: { nome: "Vermelho", hex: "#9b1b30" },
-  marrom: { nome: "Marrom", hex: "#6b4433" },
-  rose: { nome: "Rosé", hex: "#d9a7a0" },
+  vermelho: { nome: "Vermelho", hex: "#8e1426" },
+  marrom: { nome: "Marrom", hex: "#5a3424" },
+  rose: { nome: "Rosé", hex: "#d4949a" },
   nude: { nome: "Nude", hex: "#d8b9a3" },
-  vinho: { nome: "Vinho", hex: "#5c1a2b" },
+  vinho: { nome: "Vinho", hex: "#5c1320" },
+  chocolate: { nome: "Chocolate", hex: "#4a2c22" },
   champanhe: { nome: "Champanhe", hex: "#e6d3b3" },
   azul: { nome: "Azul-marinho", hex: "#1f2b4a" },
   verde: { nome: "Verde-oliva", hex: "#59603f" },
   lilas: { nome: "Lilás", hex: "#b7a3c9" },
+  rosa: { nome: "Rosa", hex: "#e58fb0" },
+  roxo: { nome: "Roxo", hex: "#6b3f8f" },
 } satisfies Record<string, Cor>;
 
 const TAM_ROUPA = ["P", "M", "G", "GG"];
 const TAM_SUTIA = ["40", "42", "44", "46", "48"];
+
+const foto = (src: Imagem["src"], alt: string): Imagem => ({ src, alt });
+
+const FOTOS = {
+  eleonor: foto(
+    conjuntoEleonor,
+    "Conjunto Eleonor em tule bordado nas cores vermelho, branco, preto, marrom e rosé, sobre pelúcia",
+  ),
+  eleonorDetalhe: foto(eleonorDetalhe, "Detalhe do bordado rosé e do laço de cetim do Conjunto Eleonor"),
+  calcinhas: foto(
+    calcinhas,
+    "Calcinhas preta, branca e vermelha com detalhe de pérolas e etiquetas VELLUTO, sobre pelúcia creme",
+  ),
+  pijamas: foto(
+    pijamas,
+    "Pijamas de cetim nas cores vinho, chocolate e champanhe com etiqueta VELLUTO, sobre pelúcia creme",
+  ),
+  pijamaChampanhe: foto(pijamaChampanhe, "Pijama de cetim champanhe com etiqueta VELLUTO"),
+  noiva: foto(
+    linhaNoiva,
+    "Conjunto branco de renda e tule com laços de cetim e pingente de coração dourado, sobre pelúcia",
+  ),
+  coracoes: foto(rendaCoracoes, "Conjunto branco de renda com argolas de coração douradas"),
+  premium: foto(linhaPremium, "Conjunto preto de renda com bojo de cetim vestido em um busto de manequim"),
+  personalidade: foto(personalidade, "Conjunto preto de tiras em um busto de manequim"),
+  sexshop: foto(
+    sexshop,
+    "Plugs de metal com pedras em formato de coração vermelha, rosa e roxa, sobre pelúcia creme",
+  ),
+};
 
 type Base = {
   handle: string;
@@ -26,39 +70,28 @@ type Base = {
   detalhes: string[];
   tipo: TipoPeca;
   preco: number;
+  imagens?: Imagem[];
   cores: Cor[];
   tamanhos?: string[];
   colecoes: string[];
   origem?: Origem;
   prazoFornecedor?: { min: number; max: number };
   modelo?: string;
+  selo?: string;
   maisVendido?: boolean;
-  novidade?: boolean;
   adulto?: boolean;
   /** Combinações esgotadas, no formato "Cor/Tamanho". */
   esgotados?: string[];
 };
 
-function produto(b: Base): Produto {
-  const tamanhos = b.tamanhos ?? TAM_ROUPA;
-  const esgotados = new Set(b.esgotados ?? []);
+function produto({ esgotados: lista = [], tamanhos = TAM_ROUPA, imagens = [], origem = "estoque", ...b }: Base): Produto {
+  const esgotados = new Set(lista);
   return {
+    ...b,
     id: `demo-${b.handle}`,
-    handle: b.handle,
-    titulo: b.titulo,
-    descricao: b.descricao,
-    detalhes: b.detalhes,
-    tipo: b.tipo,
-    preco: b.preco,
-    cores: b.cores,
+    imagens,
     tamanhos,
-    colecoes: b.colecoes,
-    origem: b.origem ?? "estoque",
-    prazoFornecedor: b.prazoFornecedor,
-    modelo: b.modelo,
-    maisVendido: b.maisVendido,
-    novidade: b.novidade,
-    adulto: b.adulto,
+    origem,
     variantes: b.cores.flatMap((cor) =>
       tamanhos.map((tamanho) => ({
         id: `demo-${b.handle}-${cor.nome}-${tamanho}`,
@@ -74,73 +107,91 @@ export const colecoesDemo: Colecao[] = [
   {
     handle: "lingerie",
     titulo: "Lingerie",
-    descricao: "Conjuntos, sutiãs, calcinhas e bodies. Renda, bordado e tule.",
+    script: "coleção",
+    curto: "lingerie",
+    descricao: "conjuntos, rendas e bordados.",
     grupo: "categoria",
-    tom: "#5c1a2b",
+    imagem: FOTOS.eleonor,
   },
   {
     handle: "sleepwear",
     titulo: "Sleepwear",
-    descricao: "Pijamas, camisolas, robes e slips para dormir bonita.",
+    script: "coleção",
+    curto: "sleepwear",
+    descricao: "pijamas, camisolas e slips.",
     grupo: "categoria",
-    tom: "#8a6a5a",
+    imagem: FOTOS.pijamas,
   },
   {
     handle: "moda-praia",
     titulo: "Moda praia",
-    descricao: "Biquínis, maiôs e saídas de praia.",
+    script: "coleção",
+    curto: "swimwear",
+    descricao: "biquínis, maiôs e saídas de praia.",
     grupo: "categoria",
-    tom: "#1f2b4a",
   },
   {
     handle: "noiva",
     titulo: "Linha noiva",
-    descricao: "Branco, renda e cetim para o grande dia e a lua de mel.",
+    script: "linha",
+    curto: "noiva",
+    descricao: "a delicadeza e elegância dos conjuntos brancos.",
     grupo: "categoria",
-    tom: "#c9b79c",
+    imagem: FOTOS.noiva,
   },
   {
     handle: "premium",
     titulo: "Linha premium",
-    descricao: "Peças com acabamento especial, para ocasiões especiais.",
+    script: "linha",
+    curto: "premium",
+    descricao: "peças sofisticadas, com acabamentos especiais e elegância em cada detalhe.",
     grupo: "categoria",
-    tom: "#a8844f",
+    imagem: FOTOS.premium,
   },
   {
     handle: "sexshop",
     titulo: "Sexshop",
-    descricao: "Produtos íntimos e sensuais. Para maiores de 18 anos.",
+    script: "espaço",
+    curto: "sexshop",
+    descricao: "produtos íntimos para despertar novas sensações. para maiores de 18 anos.",
     grupo: "categoria",
-    tom: "#3e0f1c",
     adulto: true,
   },
   {
     handle: "cha-de-lingerie",
     titulo: "Chá de lingerie",
-    descricao: "As peças mais pedidas nas listas de chá. Escolha o tamanho certo da noiva.",
+    script: "para o",
+    curto: "chá de lingerie",
+    descricao: "as peças mais pedidas nas listas de chá, no tamanho certo da noiva.",
     grupo: "ocasiao",
-    tom: "#d9a7a0",
+    imagem: FOTOS.coracoes,
   },
   {
     handle: "noiva-e-lua-de-mel",
     titulo: "Noiva e lua de mel",
-    descricao: "Do dia do sim até a viagem.",
+    script: "noiva e",
+    curto: "lua de mel",
+    descricao: "do dia do sim até a viagem.",
     grupo: "ocasiao",
-    tom: "#e6d3b3",
+    imagem: FOTOS.noiva,
   },
   {
     handle: "presente",
     titulo: "Para presentear",
-    descricao: "Peças fáceis de acertar, com opção de bilhete.",
+    script: "para",
+    curto: "presentear",
+    descricao: "um presente delicado diz muito.",
     grupo: "ocasiao",
-    tom: "#9b1b30",
+    imagem: FOTOS.eleonorDetalhe,
   },
   {
     handle: "dia-a-dia",
     titulo: "Dia a dia",
-    descricao: "Conforto para usar de manhã até a noite.",
+    script: "para o",
+    curto: "dia a dia",
+    descricao: "conforto e delicadeza de manhã até a noite.",
     grupo: "ocasiao",
-    tom: "#d8b9a3",
+    imagem: FOTOS.calcinhas,
   },
 ];
 
@@ -149,14 +200,91 @@ export const produtosDemo: Produto[] = [
     handle: "conjunto-eleonor",
     titulo: "Conjunto Eleonor",
     descricao:
-      "Tule bordado com acabamento delicado. Sutiã com aro e calcinha de cós baixo. Um clássico da casa.",
-    detalhes: ["Tule bordado", "Sutiã com aro e bojo removível", "Calcinha com forro de algodão"],
+      "Tule bordado delicado, disponível em cores encantadoras, com laços de cetim que completam cada detalhe.",
+    detalhes: ["Tule bordado", "Laços de cetim", "Sutiã com aro"],
     tipo: "conjunto",
     preco: 139.9,
+    imagens: [FOTOS.eleonor, FOTOS.eleonorDetalhe],
     cores: [C.vermelho, C.branco, C.preto, C.marrom, C.rose],
     colecoes: ["lingerie", "cha-de-lingerie", "presente"],
+    selo: "novidade",
     maisVendido: true,
     esgotados: ["Vermelho/GG", "Branco/P"],
+  }),
+  produto({
+    handle: "pijama-de-cetim",
+    titulo: "Pijama de cetim",
+    descricao:
+      "Peça que une conforto, delicadeza e elegância para tornar suas noites ainda mais especiais.",
+    detalhes: ["Cetim", "Short e blusa de alças"],
+    tipo: "pijama",
+    preco: 129.9,
+    imagens: [FOTOS.pijamas, FOTOS.pijamaChampanhe],
+    cores: [C.vinho, C.chocolate, C.champanhe],
+    colecoes: ["sleepwear", "presente", "noiva-e-lua-de-mel"],
+    selo: "novidade",
+    maisVendido: true,
+  }),
+  produto({
+    handle: "conjunto-noiva-coracao",
+    titulo: "Conjunto Noiva Coração",
+    descricao: "Renda e tule brancos com laços de cetim e pingente de coração dourado.",
+    detalhes: ["Renda e tule", "Laços de cetim", "Pingente de coração dourado"],
+    tipo: "conjunto",
+    preco: 169.9,
+    imagens: [FOTOS.noiva],
+    cores: [C.branco],
+    colecoes: ["noiva", "noiva-e-lua-de-mel", "cha-de-lingerie"],
+    selo: "bride era",
+    maisVendido: true,
+  }),
+  produto({
+    handle: "calcinha-perola",
+    titulo: "Calcinha Pérola",
+    descricao: "Modelo delicado e confortável, com detalhe de pérolas que faz toda a diferença.",
+    detalhes: ["Detalhe de pérolas", "Forro de algodão"],
+    tipo: "calcinha",
+    preco: 44.9,
+    imagens: [FOTOS.calcinhas],
+    cores: [C.preto, C.branco, C.vermelho],
+    colecoes: ["lingerie", "dia-a-dia", "presente"],
+    maisVendido: true,
+  }),
+  produto({
+    handle: "conjunto-renda-cetim",
+    titulo: "Conjunto Renda e Cetim",
+    descricao: "Renda preta com bojo de cetim. Da linha premium, com acabamento especial.",
+    detalhes: ["Renda", "Bojo de cetim", "Acabamento premium"],
+    tipo: "conjunto",
+    preco: 219.9,
+    imagens: [FOTOS.premium],
+    cores: [C.preto],
+    colecoes: ["premium", "presente", "lingerie"],
+    maisVendido: true,
+    esgotados: ["Preto/P"],
+  }),
+  produto({
+    handle: "conjunto-coracoes",
+    titulo: "Conjunto Corações",
+    descricao: "Renda branca com argolas de coração douradas. Perfeito para a lista do chá.",
+    detalhes: ["Renda", "Argolas douradas em formato de coração"],
+    tipo: "conjunto",
+    preco: 159.9,
+    imagens: [FOTOS.coracoes],
+    cores: [C.branco],
+    colecoes: ["noiva", "cha-de-lingerie", "lingerie"],
+    maisVendido: true,
+  }),
+  produto({
+    handle: "conjunto-personalidade",
+    titulo: "Conjunto Personalidade",
+    descricao: "Conjunto preto de tiras, para quem gosta de presença.",
+    detalhes: ["Tiras reguláveis", "Fechamento nas costas"],
+    tipo: "conjunto",
+    preco: 189.9,
+    imagens: [FOTOS.personalidade],
+    cores: [C.preto],
+    colecoes: ["premium", "lingerie"],
   }),
   produto({
     handle: "sutia-aurora",
@@ -169,7 +297,6 @@ export const produtosDemo: Produto[] = [
     tamanhos: TAM_SUTIA,
     colecoes: ["lingerie", "dia-a-dia"],
     modelo: "aurora",
-    maisVendido: true,
     esgotados: ["Vinho/48"],
   }),
   produto({
@@ -184,17 +311,6 @@ export const produtosDemo: Produto[] = [
     modelo: "aurora",
   }),
   produto({
-    handle: "kit-3-calcinhas-algodao",
-    titulo: "Kit 3 calcinhas de algodão",
-    descricao: "Três calcinhas de algodão com renda no cós. Para o dia a dia, sem marcar.",
-    detalhes: ["Algodão com elastano", "Cores sortidas do kit: preto, nude e branco"],
-    tipo: "calcinha",
-    preco: 59.9,
-    cores: [{ nome: "Sortido", hex: "#d8b9a3" }],
-    colecoes: ["lingerie", "dia-a-dia"],
-    maisVendido: true,
-  }),
-  produto({
     handle: "body-celeste",
     titulo: "Body Celeste",
     descricao: "Body de renda com decote em V e fechamento com colchetes.",
@@ -205,7 +321,6 @@ export const produtosDemo: Produto[] = [
     colecoes: ["lingerie", "presente"],
     origem: "fornecedor",
     prazoFornecedor: { min: 3, max: 5 },
-    novidade: true,
   }),
   produto({
     handle: "camisola-lua",
@@ -216,20 +331,9 @@ export const produtosDemo: Produto[] = [
     preco: 119.9,
     cores: [C.champanhe, C.vinho, C.preto],
     colecoes: ["sleepwear", "noiva-e-lua-de-mel", "presente"],
-    maisVendido: true,
   }),
   produto({
-    handle: "pijama-doce-noite",
-    titulo: "Pijama Doce Noite",
-    descricao: "Short doll de malha macia com laço. Fresquinho para o calor.",
-    detalhes: ["Malha de viscose", "Laço no decote"],
-    tipo: "pijama",
-    preco: 99.9,
-    cores: [C.rose, C.lilas, C.branco],
-    colecoes: ["sleepwear", "dia-a-dia"],
-  }),
-  produto({
-    handle: "robe-seda-rose",
+    handle: "robe-rose",
     titulo: "Robe Rosé",
     descricao: "Robe de cetim com faixa na cintura e renda nas mangas.",
     detalhes: ["Cetim", "Faixa removível", "Renda nas mangas"],
@@ -241,49 +345,14 @@ export const produtosDemo: Produto[] = [
     prazoFornecedor: { min: 3, max: 6 },
   }),
   produto({
-    handle: "slip-dress-veludo",
-    titulo: "Slip dress Veludo",
-    descricao: "Camisola longa de veludo molhado. Elegante, para noites especiais.",
-    detalhes: ["Veludo molhado", "Fenda lateral", "Alças finas"],
-    tipo: "slip",
-    preco: 179.9,
-    cores: [C.vinho, C.preto],
-    colecoes: ["sleepwear", "premium"],
-    novidade: true,
-  }),
-  produto({
-    handle: "conjunto-noiva-bianca",
-    titulo: "Conjunto Noiva Bianca",
-    descricao: "Renda branca com detalhe de pérolas. Feito para o grande dia.",
-    detalhes: ["Renda", "Detalhe de pérolas", "Sutiã com bojo"],
-    tipo: "conjunto",
-    preco: 169.9,
-    cores: [C.branco],
-    colecoes: ["noiva", "noiva-e-lua-de-mel", "cha-de-lingerie"],
-    maisVendido: true,
-  }),
-  produto({
-    handle: "body-noiva-grace",
-    titulo: "Body Noiva Grace",
-    descricao: "Body de tule e renda com costas abertas.",
-    detalhes: ["Tule e renda", "Costas abertas"],
-    tipo: "body",
-    preco: 189.9,
-    cores: [C.branco, C.champanhe],
-    colecoes: ["noiva", "noiva-e-lua-de-mel", "premium"],
-    origem: "fornecedor",
-    prazoFornecedor: { min: 4, max: 7 },
-  }),
-  produto({
-    handle: "conjunto-valentina",
-    titulo: "Conjunto Valentina",
-    descricao: "Renda francesa com cinta-liga removível. Da linha premium.",
-    detalhes: ["Renda", "Cinta-liga removível", "Acabamento com fio dourado"],
-    tipo: "conjunto",
-    preco: 229.9,
-    cores: [C.preto, C.vinho],
-    colecoes: ["premium", "presente"],
-    esgotados: ["Vinho/P"],
+    handle: "pijama-doce-noite",
+    titulo: "Pijama Doce Noite",
+    descricao: "Short doll de malha macia com laço. Fresquinho para o calor.",
+    detalhes: ["Malha de viscose", "Laço no decote"],
+    tipo: "pijama",
+    preco: 99.9,
+    cores: [C.rose, C.lilas, C.branco],
+    colecoes: ["sleepwear", "dia-a-dia"],
   }),
   produto({
     handle: "biquini-riviera",
@@ -319,13 +388,14 @@ export const produtosDemo: Produto[] = [
     colecoes: ["moda-praia"],
   }),
   produto({
-    handle: "oleo-de-massagem",
-    titulo: "Óleo de massagem",
-    descricao: "Óleo corporal para massagem, com aroma suave.",
-    detalhes: ["120 ml", "Uso externo"],
+    handle: "plug-coracao",
+    titulo: "Plug de metal Coração",
+    descricao: "Plug de metal com pedra em formato de coração.",
+    detalhes: ["Metal", "Pedra em formato de coração"],
     tipo: "sensual",
-    preco: 49.9,
-    cores: [{ nome: "Único", hex: "#a8844f" }],
+    preco: 69.9,
+    imagens: [FOTOS.sexshop],
+    cores: [C.vermelho, C.rosa, C.roxo],
     tamanhos: ["Único"],
     colecoes: ["sexshop"],
     adulto: true,

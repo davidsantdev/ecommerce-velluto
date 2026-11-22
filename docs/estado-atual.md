@@ -1,12 +1,14 @@
 # Estado atual: loja Donna Velluto
 
-Última atualização: 21/11/2026, fim da etapa (a).
+Última atualização: 21/11/2026, etapa (a) com o visual e as animações do site atual.
 
 ## Resumo
 
 - **Marca:** o nome é "Donna Velluto"; no logo aparece "VELLUTO" + "lingerie • sleepwear • swimwear".
 - **Cidade:** Novo Repartimento (PA). WhatsApp (94) 99131-8190. Instagram @donnavelluto.
-- **Site atual (no ar):** donnavelluto.com.br, página única em Next.js com pedidos pelo WhatsApp (feito pelo sócio).
+- **Site atual (no ar):** www.donnavelluto.com.br, página única em Next.js com pedidos pelo WhatsApp (feito pelo
+  sócio). Código na pasta `Documents/velluto`, publicado na **Vercel** (projeto `velluto`). Domínio registrado na
+  **HostGator**, que guarda o DNS (registro A em `@` e CNAME em `www` apontando para a Vercel).
   O site novo deve substituí-lo quando estiver pronto (a confirmar).
 - **Site novo:** Next.js 16.4 (App Router, Cache Components ligado), TypeScript, Tailwind 4. Ainda **sem Shopify**:
   usa o catálogo de demonstração em `src/lib/catalogo/demo.ts`.
@@ -24,11 +26,29 @@
 | (g) Pixel e medição | A fazer |
 | (h) Publicação | A fazer |
 
+## Visual (vem do site atual)
+
+Copiado da pasta `Documents/velluto` e adaptado para a loja:
+
+- Paleta (vinho, dourado, blush, marfim, creme, areia) e fontes Cormorant Garamond, Jost e Allura (manuscrita).
+- Textura de veludo (`.velvet`, `.grain`), ondas entre seções (`wave.tsx`), emblema em SVG que se desenha
+  (`emblem.tsx`), estrelinhas e divisores (`ornaments.tsx`), títulos "manuscrito + caixa alta" (`section-title.tsx`).
+- Animações (`src/app/motion.css`): brilho dourado nas letras, luz passando no veludo, revelação ao rolar, reflexo
+  nas fotos, barra de progresso de leitura, faixa de avisos correndo e botão do WhatsApp pulsando. Com "reduzir
+  movimento" ligado no celular, tudo fica parado e visível.
+- Tema de Natal (`src/app/natal.css` + `natal` em `src/lib/site.ts`): neve dourada, bolinhas no topo e a seção
+  "presentes de natal". **Depois das festas, mude `natal.ativo` para `false`.**
+- Fotos reais das peças e do Instagram em `src/assets/` (as peças de demonstração sem foto mostram o emblema).
+- Diferenças em relação ao site atual: a revelação ao rolar também funciona quando a página troca sem recarregar
+  (`reveal-observer.tsx`, com rede de segurança ao rolar), e o menu do celular é um painel de veludo.
+
 ## O que já existe
 
-- Início: chamada principal, coleções, mais vendidos, "Para cada momento" (chá de lingerie, noiva e lua de mel,
-  presente, dia a dia), garantias e bloco "Mora em Novo Repartimento ou região? Peça pelo WhatsApp".
-- Coleções (`/colecoes/[handle]`) com filtros de tamanho, cor, tipo, preço e "só pronta entrega", e ordenação.
+- Início: topo de veludo com o emblema, "nossas linhas", presentes de Natal, peças em destaque, "para cada momento"
+  (chá de lingerie, noiva e lua de mel, presente, dia a dia), garantias, "seu pedido", sobre a VELLUTO, frase,
+  Instagram e rodapé.
+- Coleções (`/colecoes/[handle]`) com topo de veludo, filtros de tamanho, cor, tipo, preço e "só pronta entrega",
+  e ordenação.
 - Produto (`/produtos/[handle]`): galeria, cor, tamanho (esgotado riscado), selo pronta entrega ou fornecedor com
   prazo, "Complete o conjunto" (sutiã e calcinha do mesmo modelo vendidos separados), relacionados.
   O botão hoje é "Pedir pelo WhatsApp" com a peça, cor e tamanho já escritos; vira "Adicionar à sacola" na etapa (b).
@@ -36,7 +56,8 @@
 
 ## Decisões tomadas
 
-- **Sexshop entra no site** (pedido do sócio), mas: fica fora da página inicial e da busca, as páginas têm `noindex`,
+- **Sexshop entra no site** (pedido do sócio), mas: fica fora da página inicial, da faixa de coleções do topo e da
+  busca (aparece só no menu do celular e no rodapé), as páginas têm `noindex`,
   e o produto tem a marca `adulto: true` para ficar fora do catálogo/feed do Meta e das páginas de anúncio
   (o Meta reprova esses produtos e pode restringir a conta).
 - **Estoque próprio x fornecedor:** cada produto tem `origem` ("estoque" ou "fornecedor") e, no fornecedor,
@@ -57,7 +78,8 @@
 
 - Tamanhos e faixa de preço reais; fotos (próprias ou do fornecedor).
 - CNPJ ou CPF.
-- Hospedagem (Vercel ou VPS porta 3002) e se o site novo substitui o atual no domínio.
+- Hospedagem: o site atual já está na Vercel; sugestão é publicar o novo lá também e trocar quando estiver pronto
+  (confirmar com o sócio).
 - Shopify: ligar o conector da Shopify no Claude (ou a extensão do Chrome) para eu acessar a loja.
 - GitHub: criar o repositório privado (ou instalar o GitHub CLI) para o push.
 
@@ -65,7 +87,7 @@
 
 - Shopify: (a preencher)
 - Meta (Pixel, Catálogo): (a preencher)
-- Domínio: donnavelluto.com.br (registro.br; onde aponta hoje: a conferir)
+- Domínio: www.donnavelluto.com.br (registrado na HostGator; hoje aponta para a Vercel, projeto `velluto`)
 - GitHub: (a preencher)
 
 ## Comandos

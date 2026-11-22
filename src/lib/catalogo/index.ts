@@ -26,8 +26,8 @@ export async function buscarProduto(handle: string) {
 }
 
 /** Mais vendidos para a página inicial (nunca inclui produtos +18). */
-export async function maisVendidos() {
-  return produtosDemo.filter((p) => p.maisVendido && !p.adulto);
+export async function maisVendidos(limite = 6) {
+  return produtosDemo.filter((p) => p.maisVendido && !p.adulto).slice(0, limite);
 }
 
 /** Outras peças do mesmo modelo (ex.: a calcinha do sutiã). */
@@ -54,10 +54,12 @@ function normalizar(texto: string) {
     .toLowerCase();
 }
 
+/** Busca por nome, descrição, tipo, cor ou coleção (sem produtos +18). */
 export async function pesquisar(termo: string) {
   const t = normalizar(termo.trim());
   if (!t) return [];
   return produtosDemo.filter((p) =>
+    !p.adulto &&
     normalizar(
       [p.titulo, p.descricao, p.tipo, ...p.cores.map((c) => c.nome), ...p.colecoes].join(" "),
     ).includes(t),

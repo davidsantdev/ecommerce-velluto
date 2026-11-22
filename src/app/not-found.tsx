@@ -1,17 +1,21 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/button-link";
+import { Emblem } from "@/components/emblem";
+import { SectionTitle } from "@/components/section-title";
 
-export default function NaoEncontrado() {
+export default function NotFound() {
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center">
-      <p className="text-xs tracking-[0.3em] text-suave uppercase">Página não encontrada</p>
-      <h1 className="mt-3 font-serif text-4xl">Essa peça saiu da vitrine</h1>
-      <p className="mt-3 text-suave">O link pode estar errado ou a página mudou de lugar.</p>
-      <Link
-        href="/"
-        className="mt-8 inline-flex h-12 items-center bg-vinho px-7 text-sm tracking-widest text-creme uppercase"
-      >
-        Voltar ao início
-      </Link>
+    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
+      <h1 className="sr-only">Página não encontrada</h1>
+      <Emblem draw className="h-28 text-gold-600" />
+      <div className="mt-8">
+        <SectionTitle script="ops," title="não achamos" />
+      </div>
+      <p className="mt-6 text-sm leading-relaxed text-ink/70 md:text-base">
+        essa peça saiu da vitrine, ou o link mudou de lugar.
+      </p>
+      <ButtonLink href="/" className="mt-8">
+        voltar ao início
+      </ButtonLink>
     </div>
   );
 }

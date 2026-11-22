@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
-import { Cabecalho } from "@/components/cabecalho";
-import { Rodape } from "@/components/rodape";
-import { BotaoWhatsApp } from "@/components/botao-whatsapp";
+import { Allura, Cormorant_Garamond, Jost } from "next/font/google";
+
+import { AnnouncementBar } from "@/components/announcement-bar";
+import { RevealObserver } from "@/components/reveal-observer";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { site } from "@/lib/site";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
 });
 
@@ -18,36 +20,59 @@ const jost = Jost({
   subsets: ["latin"],
 });
 
+const allura = Allura({
+  variable: "--font-allura",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const description =
+  "delicada nos detalhes. Lingerie, sleepwear e swimwear com renda, bordado e cetim. Enviamos para todo o Brasil.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.nome} | Lingerie, sleepwear e moda praia`,
-    template: `%s | ${site.nome}`,
+    default: `VELLUTO — ${site.frase}`,
+    template: "%s · VELLUTO",
   },
-  description:
-    "Lingerie, sleepwear e moda praia delicados nos detalhes. Renda, bordado e cetim, com guia de medidas em cada peça.",
+  description,
   openGraph: {
-    siteName: site.nome,
+    description,
+    siteName: "VELLUTO",
     locale: "pt_BR",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#5c1a2b",
+  themeColor: "#330e14",
 };
+
+// Antes da primeira pintura: liga as revelações ao rolar (sem JS, nada fica escondido).
+// Se o React não assumir em 4s, desliga de novo para nenhuma seção ficar invisível.
+const revealScript = `(function(){var d=document.documentElement;d.classList.add("reveal-on");setTimeout(function(){if(!d.hasAttribute("data-reveal-ready"))d.classList.remove("reveal-on")},4000)})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${cormorant.variable} ${jost.variable} antialiased`}>
-      <body className="flex min-h-dvh flex-col">
-        <p className="bg-tinta px-4 py-1.5 text-center text-xs text-creme">
-          Catálogo de demonstração: preços, fotos e estoque são ilustrativos.
+    <html
+      lang="pt-BR"
+      className={`${cormorant.variable} ${jost.variable} ${allura.variable} antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: revealScript }} />
+      </head>
+      <body className="flex min-h-dvh flex-col font-sans">
+        <div aria-hidden className="scroll-progress" />
+        <p className="bg-ink px-4 py-1.5 text-center text-[0.62rem] uppercase tracking-[0.2em] text-blush/80">
+          catálogo de demonstração: preços e estoque ilustrativos
         </p>
-        <Cabecalho />
+        <AnnouncementBar />
+        <SiteHeader />
         <main className="flex-1">{children}</main>
-        <Rodape />
-        <BotaoWhatsApp />
+        <SiteFooter />
+        <WhatsAppFloat />
+        <RevealObserver />
       </body>
     </html>
   );

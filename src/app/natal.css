@@ -1,0 +1,71 @@
+/*
+ * Tema de Natal (ver `natal` em src/lib/site.ts): neve dourada e bolinhas que
+ * balançam. Com "reduzir movimento" ligado, a neve fica parada e as bolinhas quietas.
+ */
+
+.snowfall {
+  overflow: hidden;
+  /* A queda usa a altura da própria camada (cqh), seja qual for a seção. */
+  container-type: size;
+}
+
+.snowflake {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  opacity: var(--o);
+}
+
+.bauble {
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 0 6px rgb(211 170 128 / 0.35));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snowflake {
+    top: 0;
+    opacity: 0;
+    animation: snow-fall var(--fall) linear var(--delay) infinite;
+  }
+
+  .snowflake > * {
+    animation: snow-sway var(--sway-period) ease-in-out var(--delay) infinite alternate;
+  }
+
+  .bauble {
+    animation: bauble-swing var(--swing-period, 4.5s) ease-in-out var(--swing-delay, 0s) infinite alternate;
+  }
+}
+
+@keyframes snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+  10%,
+  85% {
+    opacity: var(--o);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, calc(100cqh + 8px), 0);
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translate3d(calc(var(--sway) * -0.5), 0, 0) rotate(-25deg);
+  }
+  to {
+    transform: translate3d(calc(var(--sway) * 0.5), 0, 0) rotate(25deg);
+  }
+}
+
+@keyframes bauble-swing {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
