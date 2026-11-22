@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { listarColecoes } from "@/lib/catalogo";
 import { contact, external, whatsappLink } from "@/lib/site";
-import { InstagramIcon, SearchIcon, WhatsAppIcon } from "./icons";
+import { CartButton } from "./cart-button";
+import { InstagramIcon, SearchIcon, UserIcon, WhatsAppIcon } from "./icons";
 import { MobileMenu } from "./mobile-menu";
 
 /** Cabeçalho do site atual (Instagram, VELLUTO, WhatsApp), com busca e menu da loja. */
@@ -39,7 +40,7 @@ export async function SiteHeader() {
             VELLUTO
           </Link>
 
-          <div className="flex items-center justify-self-end md:gap-4">
+          <div className="flex items-center justify-self-end md:gap-1">
             <Link
               href="/busca"
               aria-label="Buscar peças"
@@ -51,11 +52,18 @@ export async function SiteHeader() {
               href={whatsappLink()}
               {...external}
               aria-label="Fale conosco pelo WhatsApp"
-              className="flex h-11 items-center gap-2 px-2.5 text-wine-700 transition-colors hover:text-wine-600 md:px-0"
+              className="hidden h-11 items-center gap-2 px-2 text-wine-700 transition-colors hover:text-wine-600 md:flex"
             >
-              <span className="hidden text-[0.68rem] uppercase tracking-[0.22em] md:inline">fale conosco</span>
               <WhatsAppIcon className="size-5" />
             </a>
+            <Link
+              href="/conta"
+              aria-label="Minha conta"
+              className="hidden size-11 place-items-center text-wine-700 transition-colors hover:text-wine-600 md:grid"
+            >
+              <UserIcon className="size-5" />
+            </Link>
+            <CartButton />
           </div>
         </div>
       </header>

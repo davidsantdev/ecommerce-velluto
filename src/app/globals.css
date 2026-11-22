@@ -108,3 +108,53 @@ body {
 input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
+
+/* Texto corrido das páginas de ajuda e políticas. */
+@layer components {
+  .texto-velluto {
+    color: color-mix(in oklab, var(--color-ink) 85%, transparent);
+    font-size: 0.97rem;
+    line-height: 1.75;
+  }
+  .texto-velluto > * + * {
+    margin-top: 1rem;
+  }
+  .texto-velluto h2 {
+    margin-top: 2.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--color-wine-800);
+  }
+  .texto-velluto h3 {
+    margin-top: 1.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    color: var(--color-wine-800);
+  }
+  .texto-velluto ul,
+  .texto-velluto ol {
+    padding-left: 1.25rem;
+  }
+  .texto-velluto ul {
+    list-style: disc;
+  }
+  .texto-velluto ol {
+    list-style: decimal;
+  }
+  .texto-velluto li + li {
+    margin-top: 0.4rem;
+  }
+  .texto-velluto li::marker {
+    color: var(--color-gold-600);
+  }
+  .texto-velluto a {
+    color: var(--color-wine-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .texto-velluto strong {
+    font-weight: 500;
+    color: var(--color-wine-800);
+  }
+}

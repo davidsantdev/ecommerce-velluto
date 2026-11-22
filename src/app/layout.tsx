@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Allura, Cormorant_Garamond, Jost } from "next/font/google";
+import { Suspense } from "react";
 
 import { AnnouncementBar } from "@/components/announcement-bar";
+import { CartDrawer } from "@/components/cart-drawer";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { AvisoCookies, Medicao } from "@/components/tracking";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { shopifyAtivo } from "@/lib/shopify/storefront";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -64,14 +68,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
         <div aria-hidden className="scroll-progress" />
-        <p className="bg-ink px-4 py-1.5 text-center text-[0.62rem] uppercase tracking-[0.2em] text-blush/80">
-          catálogo de demonstração: preços e estoque ilustrativos
-        </p>
+        {!shopifyAtivo && (
+          <p className="bg-ink px-4 py-1.5 text-center text-[0.62rem] uppercase tracking-[0.2em] text-blush/80">
+            catálogo de demonstração: preços e estoque ilustrativos
+          </p>
+        )}
         <AnnouncementBar />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <WhatsAppFloat />
+        <CartDrawer modo={shopifyAtivo ? "shopify" : "whatsapp"} />
+        <AvisoCookies />
+        <Suspense fallback={null}>
+          <Medicao pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />
+        </Suspense>
         <RevealObserver />
       </body>
     </html>

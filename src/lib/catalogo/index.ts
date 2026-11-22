@@ -1,43 +1,89 @@
 // Ponto único de acesso ao catálogo. As páginas só falam com este arquivo.
-// Quando a Shopify estiver ligada, estas funções passam a buscar na Storefront API.
+// Sem a Shopify configurada, usa o catálogo de demonstração; com ela, os produtos reais.
+import { colecoesDaShopify, produtosDaShopify } from "@/lib/shopify/catalogo";
+import { shopifyAtivo } from "@/lib/shopify/storefront";
 import { colecoesDemo, produtosDemo } from "./demo";
 import type { Colecao, Produto } from "./tipos";
 
 export type { Colecao, Produto } from "./tipos";
+export { nomesTipo } from "./nomes";
+
+async function todosProdutos(): Promise<Produto[]> {
+  if (!shopifyAtivo) return produtosDemo;
+  try {
+    return await produtosDaShopify();
+  } catch (erro) {
+    console.error("[catalogo] falha ao ler a Shopify:", erro);
+    return [];
+  }
+}
+
+/** Coleções do site (menu e ocasiões). Com a Shopify, texto e foto vêm de lá. */
+async function todasColecoes(): Promise<Colecao[]> {
+  if (!shopifyAtivo) return colecoesDemo;
+  let daLoja: Record<string, Partial<Colecao>> = {};
+  try {
+    daLoja = await colecoesDaShopify();
+  } catch (erro) {
+    console.error("[catalogo] falha ao ler coleções da Shopify:", erro);
+  }
+  const conhecidas = colecoesDemo.map((c) => {
+    const loja = daLoja[c.handle];
+    return loja ? { ...c, descricao: loja.descricao ?? c.descricao, imagem: loja.imagem ?? c.imagem } : c;
+  });
+  const extras = Object.entries(daLoja)
+    .filter(([handle]) => !colecoesDemo.some((c) => c.handle === handle))
+    .map(
+      ([handle, c]): Colecao => ({
+        handle,
+        titulo: c.titulo ?? handle,
+        script: "coleção",
+        curto: (c.titulo ?? handle).toLowerCase(),
+        descricao: c.descricao ?? "",
+        grupo: "categoria",
+        imagem: c.imagem,
+        oculta: true,
+      }),
+    );
+  return [...conhecidas, ...extras];
+}
 
 export async function listarColecoes(grupo?: Colecao["grupo"]) {
-  return grupo ? colecoesDemo.filter((c) => c.grupo === grupo) : colecoesDemo;
+  const colecoes = (await todasColecoes()).filter((c) => !c.oculta);
+  return grupo ? colecoes.filter((c) => c.grupo === grupo) : colecoes;
 }
 
 export async function buscarColecao(handle: string) {
-  return colecoesDemo.find((c) => c.handle === handle) ?? null;
+  return (await todasColecoes()).find((c) => c.handle === handle) ?? null;
 }
 
 export async function listarProdutos() {
-  return produtosDemo;
+  return todosProdutos();
 }
 
 export async function produtosDaColecao(handle: string) {
-  return produtosDemo.filter((p) => p.colecoes.includes(handle));
+  return (await todosProdutos()).filter((p) => p.colecoes.includes(handle));
 }
 
 export async function buscarProduto(handle: string) {
-  return produtosDemo.find((p) => p.handle === handle) ?? null;
+  return (await todosProdutos()).find((p) => p.handle === handle) ?? null;
 }
 
 /** Mais vendidos para a página inicial (nunca inclui produtos +18). */
 export async function maisVendidos(limite = 6) {
-  return produtosDemo.filter((p) => p.maisVendido && !p.adulto).slice(0, limite);
+  const produtos = (await todosProdutos()).filter((p) => !p.adulto);
+  const marcados = produtos.filter((p) => p.maisVendido);
+  return (marcados.length >= 3 ? marcados : produtos).slice(0, limite);
 }
 
 /** Outras peças do mesmo modelo (ex.: a calcinha do sutiã). */
 export async function pecasDoModelo(produto: Produto) {
   if (!produto.modelo) return [];
-  return produtosDemo.filter((p) => p.modelo === produto.modelo && p.handle !== produto.handle);
+  return (await todosProdutos()).filter((p) => p.modelo === produto.modelo && p.handle !== produto.handle);
 }
 
 export async function relacionados(produto: Produto, limite = 4) {
-  return produtosDemo
+  return (await todosProdutos())
     .filter(
       (p) =>
         p.handle !== produto.handle &&
@@ -56,14 +102,17 @@ function normalizar(texto: string) {
 
 /** Busca por nome, descrição, tipo, cor ou coleção (sem produtos +18). */
 export async function pesquisar(termo: string) {
-  const t = normalizar(termo.trim());
-  if (!t) return [];
-  return produtosDemo.filter((p) =>
-    !p.adulto &&
-    normalizar(
-      [p.titulo, p.descricao, p.tipo, ...p.cores.map((c) => c.nome), ...p.colecoes].join(" "),
-    ).includes(t),
-  );
+  const palavras = normalizar(termo).split(/\s+/).filter(Boolean);
+  if (palavras.length === 0) return [];
+  return (await todosProdutos()).filter((p) => {
+    if (p.adulto) return false;
+    const texto = normalizar([p.titulo, p.descricao, p.tipo, ...p.cores.map((c) => c.nome), ...p.colecoes].join(" "));
+    return palavras.every((palavra) => texto.includes(palavra));
+  });
 }
 
-export { nomesTipo } from "./nomes";
+/** Produtos por handle (favoritos, listas), na ordem pedida. */
+export async function produtosPorHandle(handles: string[]) {
+  const produtos = await todosProdutos();
+  return handles.map((h) => produtos.find((p) => p.handle === h)).filter((p): p is Produto => Boolean(p));
+}

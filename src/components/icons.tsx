@@ -229,3 +229,107 @@ export function ChatIcon({ className }: IconProps) {
     </LineIcon>
   );
 }
+
+export function BagIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M5 8h14l-1 12H6z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+    </UiIcon>
+  );
+}
+
+export function UserIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" />
+    </UiIcon>
+  );
+}
+
+export function HeartOutlineIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />
+    </UiIcon>
+  );
+}
+
+export function MinusIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M6 12h12" />
+    </UiIcon>
+  );
+}
+
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M12 6v12M6 12h12" />
+    </UiIcon>
+  );
+}
+
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
+    </UiIcon>
+  );
+}
+
+export function CalendarIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <rect x="4" y="5.5" width="16" height="14" rx="1.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </UiIcon>
+  );
+}
+
+export function PinIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </UiIcon>
+  );
+}
+
+export function CheckIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M5 12.5l4.2 4.2L19 7" />
+    </UiIcon>
+  );
+}
+
+export function InfoIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5.5M12 7.8v.2" />
+    </UiIcon>
+  );
+}
+
+export function TruckIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <path d="M3 6.5h11v9H3zM14 9.5h3.5l3 3v3H14" />
+      <circle cx="7" cy="17.5" r="1.6" />
+      <circle cx="17" cy="17.5" r="1.6" />
+    </UiIcon>
+  );
+}
+
+export function RulerIcon({ className }: IconProps) {
+  return (
+    <UiIcon className={className}>
+      <rect x="3" y="8.5" width="18" height="7" rx="1" />
+      <path d="M7 8.5v3M11 8.5v4M15 8.5v3M19 8.5v4" />
+    </UiIcon>
+  );
+}

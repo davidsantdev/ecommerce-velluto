@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Produto } from "@/lib/catalogo/tipos";
 import { formatarPreco } from "@/lib/format";
 import { reveal } from "@/lib/motion";
+import { FavoriteButton } from "./favorite-button";
 import { ArrowRightIcon, HeartIcon } from "./icons";
 import { OriginBadge } from "./origin-badge";
 import { ProductMedia } from "./product-media";
@@ -17,7 +18,7 @@ type Props = {
 /** Cartão de peça no estilo dos "destaques" do site: foto que se revela, selo, nome e "ver peça". */
 export function ProductCard({ produto, delay = 0, sizes = "(min-width: 768px) 30vw, 50vw" }: Props) {
   return (
-    <li {...reveal("up", delay)}>
+    <li {...reveal("up", delay)} className="relative">
       <Link href={`/produtos/${produto.handle}`} className="group block">
         <div {...reveal("image", delay + 80)} className="hover-glint relative aspect-[4/5] overflow-hidden bg-cream">
           <div className="reveal-zoom absolute inset-0">
@@ -55,6 +56,7 @@ export function ProductCard({ produto, delay = 0, sizes = "(min-width: 768px) 30
           <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-1" />
         </span>
       </Link>
+      <FavoriteButton handle={produto.handle} titulo={produto.titulo} />
     </li>
   );
 }

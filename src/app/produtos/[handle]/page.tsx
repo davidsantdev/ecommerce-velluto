@@ -9,6 +9,7 @@ import { SectionTitle } from "@/components/section-title";
 import { VariantPicker } from "@/components/variant-picker";
 import { buscarColecao, buscarProduto, listarProdutos, pecasDoModelo, relacionados } from "@/lib/catalogo";
 import { formatarPreco } from "@/lib/format";
+import { imagensAbsolutas, jsonLdProduto, scriptJsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const produtos = await listarProdutos();
@@ -23,6 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/produtos/[handle]
     title: produto.titulo,
     description: produto.descricao,
     robots: produto.adulto ? { index: false } : undefined,
+    alternates: { canonical: `/produtos/${produto.handle}` },
+    openGraph: produto.adulto ? undefined : { images: imagensAbsolutas(produto).slice(0, 1) },
   };
 }
 
@@ -39,6 +42,9 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[hand
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 md:px-6 md:pt-10">
+      {!produto.adulto && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={scriptJsonLd(jsonLdProduto(produto))} />
+      )}
       <nav aria-label="Caminho" className="text-[0.6rem] uppercase tracking-[0.3em] text-ink/60">
         <Link href="/" className="hover:text-wine-700">
           início

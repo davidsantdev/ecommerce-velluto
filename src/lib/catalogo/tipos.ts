@@ -22,6 +22,9 @@ export type TipoPeca =
 
 export type Cor = { nome: string; hex: string };
 
+/** Foto já resolvida para endereço (para guardar na sacola, nas listas e no feed). */
+export type ImagemSimples = { src: string; width?: number; height?: number; alt: string };
+
 /** Foto local (importada) ou da Shopify (endereço + tamanho). */
 export type Imagem = {
   src: StaticImageData | string;
@@ -74,4 +77,6 @@ export type Colecao = {
   grupo: "categoria" | "ocasiao";
   imagem?: Imagem;
   adulto?: boolean;
+  /** Existe na Shopify mas não aparece nos menus. */
+  oculta?: boolean;
 };

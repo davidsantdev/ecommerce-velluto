@@ -6,6 +6,7 @@ import { contact, external, natal, whatsappLink } from "@/lib/site";
 import { Emblem } from "./emblem";
 import { InstagramIcon, WhatsAppIcon } from "./icons";
 import { Snowfall } from "./natal";
+import { PreferenciasCookies } from "./tracking";
 import { Divider } from "./ornaments";
 import { Wave } from "./wave";
 
@@ -78,9 +79,9 @@ export async function SiteFooter() {
         </ul>
 
         <nav
-          aria-label="Coleções e ocasiões"
+          aria-label="Coleções, ocasiões e ajuda"
           {...reveal("fade", 200)}
-          className="mt-14 grid gap-8 border-t border-gold-500/15 pt-10 text-center sm:grid-cols-2"
+          className="mt-14 grid gap-8 border-t border-gold-500/15 pt-10 text-center md:grid-cols-3"
         >
           <FooterLinks
             title="coleções"
@@ -90,11 +91,30 @@ export async function SiteFooter() {
             title="para cada momento"
             links={ocasioes.map((c) => ({ href: `/colecoes/${c.handle}`, label: c.titulo.toLowerCase() }))}
           />
+          <FooterLinks
+            title="ajuda"
+            links={[
+              { href: "/guia-de-medidas", label: "guia de medidas" },
+              { href: "/entregas-e-prazos", label: "entregas e prazos" },
+              { href: "/trocas-e-devolucoes", label: "trocas e devoluções" },
+              { href: "/perguntas-frequentes", label: "perguntas frequentes" },
+              { href: "/cha-de-lingerie", label: "lista do chá" },
+              { href: "/conta", label: "minha conta" },
+              { href: "/sobre", label: "sobre a VELLUTO" },
+            ]}
+          />
         </nav>
 
-        <p className="mt-12 border-t border-gold-500/15 pt-6 text-center text-[0.58rem] uppercase tracking-[0.28em] text-blush/60">
-          © VELLUTO · delicada nos detalhes.{natal.ativo && " · boas festas."}
-        </p>
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-gold-500/15 pt-6 text-[0.58rem] uppercase tracking-[0.24em] text-blush/60">
+          <span>© VELLUTO · delicada nos detalhes.{natal.ativo && " · boas festas."}</span>
+          <Link href="/privacidade" className="hover:text-gold-300">
+            privacidade
+          </Link>
+          <Link href="/termos" className="hover:text-gold-300">
+            termos de uso
+          </Link>
+          <PreferenciasCookies className="uppercase tracking-[0.24em] hover:text-gold-300" />
+        </div>
       </div>
     </footer>
   );

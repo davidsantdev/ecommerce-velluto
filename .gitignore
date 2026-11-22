@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dados gravados pelo site (listas do chá, avisos de estoque)
+/.data/
