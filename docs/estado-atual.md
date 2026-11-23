@@ -71,6 +71,11 @@
   Google (`noindex`) e do feed do Meta. Aparece só no menu do celular e no rodapé.
 - **Estoque próprio x dropshipping:** tag `fornecedor` + `prazo:3-6` na Shopify. O prazo do site soma o preparo
   (1 a 2 dias úteis) ou o prazo do fornecedor + o transporte.
+- **Dropshipping pela SIHI (decisão do sócio em 22/11/2026):** agente na China (app.sihidropshipping.com, app
+  "SIHI Dropshipping Fulfillment" na Shopify). Produto com tag `importado` ou fornecedor "SIHI" aparece como
+  **envio internacional**: o site soma postagem (2 a 5 dias úteis) + viagem (10 a 20), total de 12 a 25 dias úteis
+  (`loja.internacional` em `src/lib/loja.ts`). O pedido original falava em fornecedores só do Brasil; a SIHI envia
+  da China.
 - **Onde ficam as listas do chá e os avisos de estoque:** Redis grátis (Upstash, criado dentro da Vercel) é o
   caminho recomendado: dois cliques e funciona na Vercel. Alternativas: metaobjetos da Shopify (exige app no
   Dev Dashboard) ou arquivo do servidor (`.data/`, só computador ou VPS). O site escolhe sozinho pelo que estiver
@@ -94,6 +99,8 @@
 - Cidades atendidas pelo WhatsApp: Novo Repartimento, Tucuruí, Breu Branco, Pacajá, Jacundá, Goianésia do Pará
   e Itupiranga (faixas de CEP em `src/lib/loja.ts`).
 - Tabela de medidas padrão (conferir peça por peça com a do fornecedor).
+- Peças da SIHI: a linha de envio para o Brasil entrega com imposto pago ou a cliente paga ICMS na entrega?
+  (`loja.internacional.impostoNaEntrega`; enquanto for `null`, o site não fala de imposto: confirmar antes de vender).
 - Ainda **não** está no site (esperando confirmação): embalagem discreta, preço da embalagem de presente,
   parcelas sem juros, formas de pagamento específicas.
 
