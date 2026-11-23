@@ -76,9 +76,15 @@
   **envio internacional**: o site soma postagem (2 a 5 dias úteis) + viagem (10 a 20), total de 12 a 25 dias úteis
   (`loja.internacional` em `src/lib/loja.ts`). O pedido original falava em fornecedores só do Brasil; a SIHI envia
   da China.
-- **Bloqueio (23/11/2026):** o painel da SIHI só libera o catálogo depois de conectar uma loja, e o app da SIHI
-  aparece como "não publicado" na Shopify App Store (não dá para instalar). Falta a SIHI mandar um link de
-  instalação, ou escolher outro fornecedor. Nenhum produto foi cadastrado ainda.
+- **SIHI abandonada (23/11/2026):** o app da SIHI saiu da Shopify App Store (não dá para instalar) e o painel
+  dela só abre com uma loja conectada. O sócio pediu para trocar por um fornecedor mais barato.
+- **Fornecedor atual: AliExpress pelo app DSers** (instalado na loja em 23/11/2026, plano grátis). O AliExpress
+  cobra o ICMS junto com a compra (Remessa Conforme), então a cliente não paga nada na entrega
+  (`impostoNaEntrega: false`). Entrega "Choice" para Novo Repartimento: 15 a 25 dias corridos; o site mostra 10 a
+  20 dias úteis. Pré-seleção de peças em [catalogo-aliexpress.md](catalogo-aliexpress.md). O CPF da cliente vem
+  do campo nativo CPF/CNPJ do checkout da Shopify para endereços no Brasil (o AliExpress exige).
+  Aviso da Shopify: o DSers ainda não é compatível com o frete gerenciado em "Mercados"; conferir a importação
+  dos pedidos no primeiro teste.
 - **Onde ficam as listas do chá e os avisos de estoque:** Redis grátis (Upstash, criado dentro da Vercel) é o
   caminho recomendado: dois cliques e funciona na Vercel. Alternativas: metaobjetos da Shopify (exige app no
   Dev Dashboard) ou arquivo do servidor (`.data/`, só computador ou VPS). O site escolhe sozinho pelo que estiver
