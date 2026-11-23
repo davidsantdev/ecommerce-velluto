@@ -7,6 +7,7 @@ import { formatarPreco } from "@/lib/format";
 import { mascararCep, nomesUF } from "@/lib/frete/cep";
 import { dataCurta, hojeEmBelem, somarDias } from "@/lib/frete/datas";
 import {
+  avisoImpostoImportado,
   estimarEntrega,
   type Chegada,
   type CotacaoReal,
@@ -173,9 +174,12 @@ export function DeliveryEstimator({
           </ul>
           {estimativa.misto && (
             <p className="text-xs leading-relaxed text-ink/65">
-              Peças sob encomenda saem direto do fornecedor, em outro pacote. O prazo acima já considera a que chega
-              por último.
+              {estimativa.temInternacional ? "Peças importadas e sob encomenda" : "Peças sob encomenda"} saem direto do
+              fornecedor, em outro pacote. O prazo acima já considera a que chega por último.
             </p>
+          )}
+          {estimativa.temInternacional && avisoImpostoImportado() && (
+            <p className="text-xs leading-relaxed text-ink/65">{avisoImpostoImportado()}</p>
           )}
           {entrega.dataDesejada && estimativa.opcoes.every((o) => o.chega === "nao") && (
             <p className="text-xs leading-relaxed text-wine-700">

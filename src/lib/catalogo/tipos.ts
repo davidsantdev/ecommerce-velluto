@@ -3,8 +3,11 @@
 // convertido para este mesmo formato, sem mudar as páginas.
 import type { StaticImageData } from "next/image";
 
-/** "estoque" = peça que temos aqui, envio rápido. "fornecedor" = dropshipping no Brasil. */
-export type Origem = "estoque" | "fornecedor";
+/**
+ * "estoque" = peça que temos aqui, envio rápido. "fornecedor" = dropshipping no Brasil.
+ * "internacional" = dropshipping de parceiro no exterior (SIHI), prazo bem maior.
+ */
+export type Origem = "estoque" | "fornecedor" | "internacional";
 
 export type TipoPeca =
   | "conjunto"
@@ -55,7 +58,7 @@ export type Produto = {
   variantes: Variante[];
   colecoes: string[];
   origem: Origem;
-  /** Só para "fornecedor": dias úteis até o fornecedor postar. */
+  /** Só para "fornecedor" e "internacional": dias úteis até o fornecedor postar. */
   prazoFornecedor?: { min: number; max: number };
   /** Peças do mesmo modelo (ex.: sutiã e calcinha vendidos separados). */
   modelo?: string;

@@ -1,12 +1,31 @@
 import type { Produto } from "@/lib/catalogo/tipos";
 import { intervaloDias } from "@/lib/format";
-import { site } from "@/lib/site";
-import { BoxIcon } from "./icons";
+import { avisoImpostoImportado, prazoInternacional } from "@/lib/frete/estimativa";
+import { loja } from "@/lib/loja";
+import { BoxIcon, TruckIcon } from "./icons";
 
-/** Pronta entrega (estoque nosso) ou sob encomenda do fornecedor, com o prazo de postagem. */
+/** Pronta entrega (estoque nosso), sob encomenda do fornecedor ou importada, com o prazo. */
 export function OriginBadge({ produto, compact = false }: { produto: Produto; compact?: boolean }) {
+  if (produto.origem === "internacional") {
+    const chega = prazoInternacional(produto.prazoFornecedor);
+    if (compact) {
+      return <span className="text-[0.6rem] uppercase tracking-[0.2em] text-ink/60">envio internacional</span>;
+    }
+    const imposto = avisoImpostoImportado();
+    return (
+      <div className="flex items-start gap-3 rounded-2xl border border-wine-900/10 bg-cream/60 px-4 py-3">
+        <TruckIcon className="mt-0.5 size-8 shrink-0 text-wine-700" />
+        <p className="text-sm leading-relaxed text-ink/80">
+          <span className="font-medium text-wine-800">Envio internacional.</span> Esta peça vem direto do nosso parceiro
+          no exterior e chega em {intervaloDias(chega.min, chega.max)}, com rastreio.
+          {imposto && <> {imposto}</>}
+        </p>
+      </div>
+    );
+  }
+
   const pronta = produto.origem === "estoque";
-  const prazo = pronta ? site.preparoDias : (produto.prazoFornecedor ?? { min: 3, max: 7 });
+  const prazo = pronta ? loja.preparoDias : (produto.prazoFornecedor ?? loja.prazoFornecedorPadrao);
 
   if (compact) {
     return (

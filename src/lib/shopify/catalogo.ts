@@ -5,8 +5,9 @@ import "server-only";
 // Como cadastrar na Shopify para o site entender (detalhes em docs/operacao.md):
 // - Opções da variante: "Cor" e "Tamanho".
 // - Tipo de produto: Conjunto, Sutiã, Calcinha, Body, Camisola, Pijama, Robe, Slip, Biquíni, Maiô...
-// - Tags: "fornecedor" (dropshipping) + "prazo:3-6" (dias úteis até o fornecedor postar),
-//   "modelo:aurora" (peças do mesmo modelo), "selo:novidade", "mais-vendido", "adulto".
+// - Tags: "fornecedor" (dropshipping no Brasil) ou "importado" (parceiro no exterior, como a SIHI;
+//   produtos com fornecedor "SIHI" já contam como importados) + "prazo:3-6" (dias úteis até o
+//   fornecedor postar), "modelo:aurora" (peças do mesmo modelo), "selo:novidade", "mais-vendido", "adulto".
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { Colecao, Cor, Produto, TipoPeca } from "@/lib/catalogo/tipos";
@@ -19,6 +20,7 @@ const PRODUTO = /* GraphQL */ `
     title
     description
     productType
+    vendor
     tags
     options {
       name
@@ -66,6 +68,7 @@ type ProdutoShopify = {
   title: string;
   description: string;
   productType: string;
+  vendor: string;
   tags: string[];
   options: { name: string; optionValues: { name: string; swatch: { color: string | null } | null }[] }[];
   priceRange: { minVariantPrice: { amount: string } };
@@ -149,6 +152,9 @@ function converter(p: ProdutoShopify): Produto {
   const tamanhos = opcaoTamanho ? opcaoTamanho.optionValues.map((v) => v.name) : ["Único"];
 
   const prazo = lerTag(tags, "prazo:")?.match(/(\d+)\s*-\s*(\d+)/);
+  const importado =
+    tagsSimples.some((t) => ["importado", "importada", "internacional", "sihi"].includes(t)) ||
+    semAcento(p.vendor ?? "").includes("sihi");
   const fornecedor = tagsSimples.some((t) => ["fornecedor", "dropshipping", "sob encomenda", "sob-encomenda"].includes(t));
   const colecoes = p.collections.nodes.map((c) => c.handle);
   const { descricao, detalhes } = separarDescricao(p.description);
@@ -171,7 +177,7 @@ function converter(p: ProdutoShopify): Produto {
       disponivel: v.availableForSale,
     })),
     colecoes,
-    origem: fornecedor ? "fornecedor" : "estoque",
+    origem: importado ? "internacional" : fornecedor ? "fornecedor" : "estoque",
     prazoFornecedor: prazo ? { min: Number(prazo[1]), max: Number(prazo[2]) } : undefined,
     modelo: lerTag(tags, "modelo:"),
     selo: lerTag(tags, "selo:"),

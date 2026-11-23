@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/button-link";
 import { WhatsAppIcon } from "@/components/icons";
 import { InfoPage } from "@/components/info-page";
-import { formatarPreco } from "@/lib/format";
+import { formatarPreco, intervaloDias } from "@/lib/format";
+import { avisoImpostoImportado, prazoInternacional } from "@/lib/frete/estimativa";
 import { loja } from "@/lib/loja";
 import { site, whatsappLink } from "@/lib/site";
 
@@ -29,6 +30,17 @@ const perguntas: { p: string; r: React.ReactNode }[] = [
       <>
         Depende do seu CEP e de a peça ser de pronta entrega ou sob encomenda. Na página de cada peça tem o campo “Quando
         você precisa receber?”, que mostra as datas. Veja também <Link href="/entregas-e-prazos">entregas e prazos</Link>.
+      </>
+    ),
+  },
+  {
+    p: "O que é “envio internacional”?",
+    r: (
+      <>
+        São peças que vêm direto de um parceiro no exterior. Chegam em{" "}
+        {intervaloDias(prazoInternacional().min, prazoInternacional().max)}, com rastreio, e o prazo aparece na página da
+        peça antes de você comprar. {avisoImpostoImportado()} A troca e a devolução seguem as mesmas regras das outras
+        peças.
       </>
     ),
   },

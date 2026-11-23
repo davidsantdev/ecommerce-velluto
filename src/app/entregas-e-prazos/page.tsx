@@ -3,17 +3,20 @@ import Link from "next/link";
 
 import { InfoPage } from "@/components/info-page";
 import { formatarPreco, intervaloDias } from "@/lib/format";
+import { avisoImpostoImportado, prazoInternacional } from "@/lib/frete/estimativa";
 import { loja } from "@/lib/loja";
 import { contact } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Entregas e prazos",
   description:
-    "Prazos de entrega da VELLUTO: pronta entrega, peças sob encomenda, entrega em Novo Repartimento e região e envio para todo o Brasil.",
+    "Prazos de entrega da VELLUTO: pronta entrega, peças sob encomenda e importadas, entrega em Novo Repartimento e região e envio para todo o Brasil.",
 };
 
 export default function EntregasPage() {
   const cidades = loja.regiao.map((r) => r.cidade);
+  const importada = prazoInternacional();
+  const imposto = avisoImpostoImportado();
   return (
     <InfoPage script="entregas e" title="prazos" intro="Para a sua peça chegar no dia certo, principalmente quando tem data marcada.">
       <div className="texto-velluto">
@@ -29,6 +32,14 @@ export default function EntregasPage() {
           Algumas peças saem direto de fornecedores parceiros aqui do Brasil. Elas aparecem como{" "}
           <strong>sob encomenda</strong>, com o prazo de envio de cada uma na página da peça. Se a sua sacola tiver peças
           de pronta entrega e sob encomenda, elas podem chegar em pacotes separados.
+        </p>
+
+        <h2>Envio internacional</h2>
+        <p>
+          Algumas peças vêm direto de um parceiro no exterior. Elas aparecem como <strong>envio internacional</strong> e
+          chegam em {intervaloDias(importada.min, importada.max)} depois da confirmação do pagamento, com código de
+          rastreio. Se a data for importante, prefira as peças de pronta entrega.
+          {imposto && <> {imposto}</>}
         </p>
 
         <h2>{contact.region}</h2>

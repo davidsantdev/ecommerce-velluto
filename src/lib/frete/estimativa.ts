@@ -2,6 +2,7 @@
 // São médias dos Correios (SEDEX = "mais rápida", PAC = "mais econômica") a partir de
 // Novo Repartimento (PA). Quando o Melhor Envio estiver ligado, os prazos e valores
 // passam a vir da cotação real (ver src/lib/frete/melhor-envio.ts).
+import type { Origem } from "@/lib/catalogo/tipos";
 import { loja } from "@/lib/loja";
 import { cidadeDaRegiao, limparCep, ufDoCep, type UF } from "./cep";
 import { diasEntre, inicioDaSeparacao, somarDiasUteis } from "./datas";
@@ -36,12 +37,30 @@ const DO_SUDESTE: Record<Regiao, [Faixa, Faixa]> = {
   N: [[4, 7], [8, 14]],
 };
 
-export type ItemPrazo = { origem: "estoque" | "fornecedor"; prazoFornecedor?: { min: number; max: number } };
+type Prazo = { min: number; max: number };
+
+export type ItemPrazo = { origem: Origem; prazoFornecedor?: Prazo };
+
+/** Dias úteis, da compra até chegar, de uma peça importada (postagem do parceiro + viagem). */
+export function prazoInternacional(postagem?: Prazo): Prazo {
+  const p = postagem ?? loja.internacional.postagem;
+  const t = loja.internacional.transito;
+  return { min: p.min + t.min, max: p.max + t.max };
+}
+
+/** Aviso de imposto das peças importadas (só aparece depois de confirmado em loja.internacional). */
+export function avisoImpostoImportado() {
+  const naEntrega = loja.internacional.impostoNaEntrega;
+  if (naEntrega === null) return null;
+  return naEntrega
+    ? "Por ser importada, pode haver cobrança de imposto (ICMS) na entrega, feita pelos Correios."
+    : "O imposto de importação já está incluído: não tem nada para pagar na entrega.";
+}
 
 export type Chegada = "sim" | "talvez" | "nao";
 
 export type OpcaoEntrega = {
-  id: "local" | "rapida" | "economica";
+  id: "local" | "rapida" | "economica" | "internacional";
   nome: string;
   detalhe: string;
   dataMin: string;
@@ -63,12 +82,19 @@ export type Estimativa = {
   cidadeRegiao: string | null;
   /** Cliente da região com todas as peças de pronta entrega: atendimento pelo WhatsApp. */
   atendimentoLocal: boolean;
+  /** Tem peça que não está com a gente (fornecedor no Brasil ou importada). */
   temFornecedor: boolean;
+  temInternacional: boolean;
+  /** Peças com a gente e peças de fornecedor juntas: chegam em pacotes separados. */
   misto: boolean;
   opcoes: OpcaoEntrega[];
 };
 
-function transito(destino: UF, origem: ItemPrazo["origem"]): [Faixa, Faixa] {
+function transito(destino: UF, origem: Origem): [Faixa, Faixa] {
+  if (origem === "internacional") {
+    const t: Faixa = [loja.internacional.transito.min, loja.internacional.transito.max];
+    return [t, t];
+  }
   if (origem === "fornecedor") return DO_SUDESTE[REGIAO[destino]];
   if (destino === "PA") return DO_PARA.PA;
   return DO_PARA[REGIAO[destino]];
@@ -106,7 +132,9 @@ export function estimarEntrega({
   if (!uf || itens.length === 0) return null;
 
   const cidadeRegiao = cidadeDaRegiao(limpo);
-  const temFornecedor = itens.some((i) => i.origem === "fornecedor");
+  const temFornecedor = itens.some((i) => i.origem !== "estoque");
+  const temInternacional = itens.some((i) => i.origem === "internacional");
+  const soInternacional = itens.every((i) => i.origem === "internacional");
   const temEstoque = itens.some((i) => i.origem === "estoque");
   const inicio = inicioDaSeparacao(agora, loja.horaLimite);
 
@@ -116,7 +144,10 @@ export function estimarEntrega({
     let max = inicio;
     for (const item of itens) {
       const preparo =
-        item.origem === "estoque" ? loja.preparoDias : (item.prazoFornecedor ?? loja.prazoFornecedorPadrao);
+        item.origem === "estoque"
+          ? loja.preparoDias
+          : (item.prazoFornecedor ??
+            (item.origem === "internacional" ? loja.internacional.postagem : loja.prazoFornecedorPadrao));
       const real = item.origem === "estoque" ? (servico === 0 ? cotacao?.rapida : cotacao?.economica) : null;
       const [tMin, tMax] = real ? [real.diasMin, real.diasMax] : transito(uf, item.origem)[servico];
       const itemMin = somarDiasUteis(inicio, preparo.min + tMin);
@@ -144,6 +175,19 @@ export function estimarEntrega({
     });
   }
 
+  // Só peças importadas: um único envio, feito pelo parceiro (não dá para escolher o serviço).
+  if (soInternacional) {
+    const unica = janela(1);
+    opcoes.push({
+      id: "internacional",
+      nome: "Envio internacional",
+      detalhe: "direto do parceiro, com rastreio",
+      ...unica,
+      chega: chegaATempo(unica.dataMin, unica.dataMax, dataDesejada),
+    });
+    return { cep: limpo, uf, cidadeRegiao, atendimentoLocal, temFornecedor, temInternacional, misto: false, opcoes };
+  }
+
   const rapida = janela(0);
   const economica = janela(1);
   opcoes.push({
@@ -169,6 +213,7 @@ export function estimarEntrega({
     cidadeRegiao,
     atendimentoLocal,
     temFornecedor,
+    temInternacional,
     misto: temFornecedor && temEstoque,
     opcoes,
   };

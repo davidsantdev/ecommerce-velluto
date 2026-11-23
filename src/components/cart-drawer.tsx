@@ -10,6 +10,7 @@ import type { Sugestao } from "@/app/api/sugestoes/route";
 import { formatarPreco } from "@/lib/format";
 import { dataLonga } from "@/lib/frete/datas";
 import { mascararCep } from "@/lib/frete/cep";
+import { prazoInternacional } from "@/lib/frete/estimativa";
 import { loja } from "@/lib/loja";
 import { atributosDeOrigem, novoEventoId, rastrear } from "@/lib/medicao";
 import { mensagemDoPedido } from "@/lib/pedido-whatsapp";
@@ -228,6 +229,7 @@ function LinhaDaSacola({ linha }: { linha: LinhaSacola }) {
     .filter(Boolean)
     .join(" · ");
   const prazo = linha.prazoFornecedor ?? loja.prazoFornecedorPadrao;
+  const importada = linha.origem === "internacional" ? prazoInternacional(linha.prazoFornecedor) : null;
 
   return (
     <li className="flex gap-3 py-4 first:pt-0">
@@ -269,7 +271,11 @@ function LinhaDaSacola({ linha }: { linha: LinhaSacola }) {
           </p>
         )}
         <p className={`mt-1 text-[0.6rem] uppercase tracking-[0.18em] ${linha.origem === "estoque" ? "text-wine-700" : "text-ink/55"}`}>
-          {linha.origem === "estoque" ? "pronta entrega" : `sob encomenda · sai em ${prazo.min}–${prazo.max} dias úteis`}
+          {linha.origem === "estoque"
+            ? "pronta entrega"
+            : importada
+              ? `envio internacional · chega em ${importada.min}–${importada.max} dias úteis`
+              : `sob encomenda · sai em ${prazo.min}–${prazo.max} dias úteis`}
         </p>
         <div className="mt-2 flex items-center justify-between">
           <div className="flex items-center rounded-full border border-wine-900/15">

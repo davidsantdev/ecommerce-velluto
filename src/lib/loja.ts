@@ -17,6 +17,22 @@ export const loja = {
   /** Prazo padrão do fornecedor (dropshipping) quando a peça não informa o dela. */
   prazoFornecedorPadrao: { min: 3, max: 7 },
 
+  /**
+   * Peças importadas (dropshipping internacional pela SIHI), em dias úteis.
+   * A SIHI informa de 3 a 7 dias para postar e de 7 a 15 (às vezes até 30) de viagem até o Brasil;
+   * aqui fica a conta com folga, para a cliente não se frustrar.
+   */
+  internacional: {
+    postagem: { min: 2, max: 5 },
+    transito: { min: 10, max: 20 },
+    /**
+     * Imposto de importação/ICMS: false = a linha da SIHI entrega com imposto pago (nada a pagar na
+     * entrega); true = a cliente pode ter que pagar na entrega. null = ainda não confirmado (o site não
+     * fala do assunto: confirmar antes de vender peças importadas).
+     */
+    impostoNaEntrega: null as boolean | null,
+  },
+
   /** Embalagem usada na cotação do Melhor Envio (caixa pequena de lingerie). */
   pacote: { alturaCm: 6, larguraCm: 12, comprimentoCm: 17, pesoBaseKg: 0.1, pesoPorPecaKg: 0.15 },
 
