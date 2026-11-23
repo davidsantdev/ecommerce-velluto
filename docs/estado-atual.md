@@ -76,6 +76,9 @@
   **envio internacional**: o site soma postagem (2 a 5 dias úteis) + viagem (10 a 20), total de 12 a 25 dias úteis
   (`loja.internacional` em `src/lib/loja.ts`). O pedido original falava em fornecedores só do Brasil; a SIHI envia
   da China.
+- **Bloqueio (23/11/2026):** o painel da SIHI só libera o catálogo depois de conectar uma loja, e o app da SIHI
+  aparece como "não publicado" na Shopify App Store (não dá para instalar). Falta a SIHI mandar um link de
+  instalação, ou escolher outro fornecedor. Nenhum produto foi cadastrado ainda.
 - **Onde ficam as listas do chá e os avisos de estoque:** Redis grátis (Upstash, criado dentro da Vercel) é o
   caminho recomendado: dois cliques e funciona na Vercel. Alternativas: metaobjetos da Shopify (exige app no
   Dev Dashboard) ou arquivo do servidor (`.data/`, só computador ou VPS). O site escolhe sozinho pelo que estiver
