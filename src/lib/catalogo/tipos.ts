@@ -5,7 +5,7 @@ import type { StaticImageData } from "next/image";
 
 /**
  * "estoque" = peça que temos aqui, envio rápido. "fornecedor" = dropshipping no Brasil.
- * "internacional" = dropshipping de parceiro no exterior (SIHI), prazo bem maior.
+ * "internacional" = dropshipping de parceiro no exterior (AliExpress pelo DSers), prazo bem maior.
  */
 export type Origem = "estoque" | "fornecedor" | "internacional";
 

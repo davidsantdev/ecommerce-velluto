@@ -5,8 +5,8 @@ import "server-only";
 // Como cadastrar na Shopify para o site entender (detalhes em docs/operacao.md):
 // - Opções da variante: "Cor" e "Tamanho".
 // - Tipo de produto: Conjunto, Sutiã, Calcinha, Body, Camisola, Pijama, Robe, Slip, Biquíni, Maiô...
-// - Tags: "fornecedor" (dropshipping no Brasil) ou "importado" (parceiro no exterior, como a SIHI;
-//   produtos com fornecedor "SIHI" já contam como importados) + "prazo:3-6" (dias úteis até o
+// - Tags: "fornecedor" (dropshipping no Brasil) ou "importado" (parceiro no exterior: AliExpress pelo
+//   DSers; fornecedor "AliExpress"/"DSers" já conta como importado) + "prazo:3-6" (dias úteis até o
 //   fornecedor postar), "modelo:aurora" (peças do mesmo modelo), "selo:novidade", "mais-vendido", "adulto".
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -153,8 +153,8 @@ function converter(p: ProdutoShopify): Produto {
 
   const prazo = lerTag(tags, "prazo:")?.match(/(\d+)\s*-\s*(\d+)/);
   const importado =
-    tagsSimples.some((t) => ["importado", "importada", "internacional", "sihi"].includes(t)) ||
-    semAcento(p.vendor ?? "").includes("sihi");
+    tagsSimples.some((t) => ["importado", "importada", "internacional", "aliexpress", "dsers"].includes(t)) ||
+    /aliexpress|dsers/.test(semAcento(p.vendor ?? ""));
   const fornecedor = tagsSimples.some((t) => ["fornecedor", "dropshipping", "sob encomenda", "sob-encomenda"].includes(t));
   const colecoes = p.collections.nodes.map((c) => c.handle);
   const { descricao, detalhes } = separarDescricao(p.description);

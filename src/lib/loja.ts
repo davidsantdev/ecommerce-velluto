@@ -18,19 +18,19 @@ export const loja = {
   prazoFornecedorPadrao: { min: 3, max: 7 },
 
   /**
-   * Peças importadas (dropshipping internacional pela SIHI), em dias úteis.
-   * A SIHI informa de 3 a 7 dias para postar e de 7 a 15 (às vezes até 30) de viagem até o Brasil;
-   * aqui fica a conta com folga, para a cliente não se frustrar.
+   * Peças importadas (dropshipping do AliExpress pelo app DSers), em dias úteis.
+   * O AliExpress Choice mostra entrega em 15 a 25 dias corridos para Novo Repartimento
+   * (cerca de 11 a 18 dias úteis); aqui fica a conta com folga, para a cliente não se frustrar.
    */
   internacional: {
-    postagem: { min: 2, max: 5 },
-    transito: { min: 10, max: 20 },
+    postagem: { min: 1, max: 3 },
+    transito: { min: 9, max: 17 },
     /**
-     * Imposto de importação/ICMS: false = a linha da SIHI entrega com imposto pago (nada a pagar na
-     * entrega); true = a cliente pode ter que pagar na entrega. null = ainda não confirmado (o site não
-     * fala do assunto: confirmar antes de vender peças importadas).
+     * Imposto (ICMS): false = o fornecedor recolhe na compra (o AliExpress cobra junto com o pedido,
+     * pelo Remessa Conforme), nada a pagar na entrega; true = a cliente pode ter que pagar na entrega;
+     * null = não confirmado (o site não fala do assunto).
      */
-    impostoNaEntrega: null as boolean | null,
+    impostoNaEntrega: false as boolean | null,
   },
 
   /** Embalagem usada na cotação do Melhor Envio (caixa pequena de lingerie). */
