@@ -108,8 +108,6 @@
 - Cidades atendidas pelo WhatsApp: Novo Repartimento, Tucuruí, Breu Branco, Pacajá, Jacundá, Goianésia do Pará
   e Itupiranga (faixas de CEP em `src/lib/loja.ts`).
 - Tabela de medidas padrão (conferir peça por peça com a do fornecedor).
-- Peças da SIHI: a linha de envio para o Brasil entrega com imposto pago ou a cliente paga ICMS na entrega?
-  (`loja.internacional.impostoNaEntrega`; enquanto for `null`, o site não fala de imposto: confirmar antes de vender).
 - Ainda **não** está no site (esperando confirmação): embalagem discreta, preço da embalagem de presente,
   parcelas sem juros, formas de pagamento específicas.
 
