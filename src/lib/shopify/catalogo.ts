@@ -111,7 +111,8 @@ const TIPOS: Record<string, TipoPeca> = {
   conjunto: "conjunto", conjuntos: "conjunto",
   sutia: "sutia", sutias: "sutia", top: "sutia",
   calcinha: "calcinha", calcinhas: "calcinha",
-  body: "body", bodies: "body", corpete: "body", corselet: "body", espartilho: "body",
+  body: "body", bodies: "body",
+  corpete: "corpete", corpetes: "corpete", corselet: "corpete", espartilho: "corpete", bustie: "corpete",
   camisola: "camisola", camisolas: "camisola",
   pijama: "pijama", pijamas: "pijama", "short doll": "pijama",
   robe: "robe", robes: "robe",
@@ -119,7 +120,9 @@ const TIPOS: Record<string, TipoPeca> = {
   biquini: "biquini", biquinis: "biquini",
   maio: "maio", maios: "maio",
   "saida de praia": "saida-de-praia", saida: "saida-de-praia", kimono: "saida-de-praia",
-  sensual: "sensual", sexshop: "sensual", acessorio: "sensual",
+  acessorio: "acessorio", acessorios: "acessorio", "cinta-liga": "acessorio", liga: "acessorio",
+  corrente: "acessorio", meia: "acessorio",
+  sensual: "sensual", sexshop: "sensual",
 };
 
 function tipoDoProduto(p: ProdutoShopify): TipoPeca {

@@ -1,13 +1,36 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
-import { nomesTipo } from "@/lib/catalogo/nomes";
-import type { Produto } from "@/lib/catalogo/tipos";
+import { ehTipo, secoesDe } from "@/lib/catalogo/secoes";
+import type { Produto, TipoPeca } from "@/lib/catalogo/tipos";
 import { contact, external, whatsappLink } from "@/lib/site";
 import { buttonClasses } from "./button-link";
 import { FilterIcon, InstagramIcon, WhatsAppIcon } from "./icons";
 import { ProductCard } from "./product-card";
+import { SectionCircle } from "./section-circle";
+
+// A seção escolhida fica no endereço (?secao=conjunto), para o link poder ser compartilhado.
+const EVENTO_SECAO = "velluto:secao";
+
+function assinarUrl(avisar: () => void) {
+  window.addEventListener("popstate", avisar);
+  window.addEventListener(EVENTO_SECAO, avisar);
+  return () => {
+    window.removeEventListener("popstate", avisar);
+    window.removeEventListener(EVENTO_SECAO, avisar);
+  };
+}
+
+const secaoDaUrl = () => new URLSearchParams(window.location.search).get("secao");
+
+function trocarSecaoNaUrl(tipo: TipoPeca | null) {
+  const url = new URL(window.location.href);
+  if (tipo) url.searchParams.set("secao", tipo);
+  else url.searchParams.delete("secao");
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event(EVENTO_SECAO));
+}
 
 type Ordem = "destaques" | "menor" | "maior";
 
@@ -19,22 +42,24 @@ const FAIXAS = [
 
 const unique = <T,>(list: T[]) => [...new Set(list)];
 
-/** Vitrine da coleção com filtros de tamanho, cor, tipo, preço e pronta entrega. */
+/** Vitrine da coleção: seções em círculos (Conjuntos, Sutiãs...) e filtros de tamanho, cor, preço e entrega. */
 export function FilteredGrid({ produtos }: { produtos: Produto[] }) {
   const [tamanho, setTamanho] = useState<string | null>(null);
   const [cor, setCor] = useState<string | null>(null);
-  const [tipo, setTipo] = useState<string | null>(null);
   const [faixa, setFaixa] = useState<string | null>(null);
   const [soPronta, setSoPronta] = useState(false);
   const [ordem, setOrdem] = useState<Ordem>("destaques");
   const [aberto, setAberto] = useState(false);
+
+  const secoes = useMemo(() => secoesDe(produtos), [produtos]);
+  const naUrl = useSyncExternalStore(assinarUrl, secaoDaUrl, () => null);
+  const tipo = ehTipo(naUrl) && secoes.some((s) => s.tipo === naUrl) ? naUrl : null;
 
   const opcoes = useMemo(() => {
     const cores = produtos.flatMap((p) => p.cores);
     return {
       tamanhos: unique(produtos.flatMap((p) => p.tamanhos)),
       cores: unique(cores.map((c) => c.nome)).map((nome) => cores.find((c) => c.nome === nome)!),
-      tipos: unique(produtos.map((p) => p.tipo)),
     };
   }, [produtos]);
 
@@ -56,7 +81,7 @@ export function FilteredGrid({ produtos }: { produtos: Produto[] }) {
   const limpar = () => {
     setTamanho(null);
     setCor(null);
-    setTipo(null);
+    trocarSecaoNaUrl(null);
     setFaixa(null);
     setSoPronta(false);
   };
@@ -83,8 +108,40 @@ export function FilteredGrid({ produtos }: { produtos: Produto[] }) {
     );
   }
 
+  const fotoGeral = produtos.find((p) => p.imagens[0])?.imagens[0];
+  const contagem = (n: number) => `${n} ${n === 1 ? "peça" : "peças"}`;
+
   return (
     <div>
+      {secoes.length > 1 && (
+        <nav aria-label="Seções" className="-mx-4 mb-4 md:mx-0">
+          <ul className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-3 md:flex-wrap md:justify-center md:gap-6 md:px-0">
+            <li className="shrink-0">
+              <button
+                type="button"
+                onClick={() => trocarSecaoNaUrl(null)}
+                aria-pressed={!tipo}
+                className="group flex flex-col items-center"
+              >
+                <SectionCircle titulo="Todas" imagem={fotoGeral} ativo={!tipo} detalhe={contagem(produtos.length)} />
+              </button>
+            </li>
+            {secoes.map((s) => (
+              <li key={s.tipo} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => trocarSecaoNaUrl(tipo === s.tipo ? null : s.tipo)}
+                  aria-pressed={tipo === s.tipo}
+                  className="group flex flex-col items-center"
+                >
+                  <SectionCircle titulo={s.titulo} imagem={s.imagem} ativo={tipo === s.tipo} detalhe={contagem(s.total)} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       <div className="flex items-center justify-between gap-3 border-y border-wine-900/10 py-3">
         <button
           type="button"
@@ -130,15 +187,6 @@ export function FilteredGrid({ produtos }: { produtos: Produto[] }) {
               </Chip>
             ))}
           </Group>
-          {opcoes.tipos.length > 1 && (
-            <Group title="tipo">
-              {opcoes.tipos.map((t) => (
-                <Chip key={t} active={tipo === t} onClick={() => toggle(t, tipo, setTipo)}>
-                  {nomesTipo[t]}
-                </Chip>
-              ))}
-            </Group>
-          )}
           <Group title="preço">
             {FAIXAS.map((f) => (
               <Chip key={f.id} active={faixa === f.id} onClick={() => toggle(f.id, faixa, setFaixa)}>

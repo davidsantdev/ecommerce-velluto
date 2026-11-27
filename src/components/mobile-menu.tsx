@@ -73,6 +73,14 @@ function Drawer({ categorias, ocasioes, onClose }: Lists & { onClose: () => void
         </div>
 
         <nav className="flex-1 overflow-y-auto px-5 pb-6">
+          <Link
+            href="/categorias"
+            onClick={onClose}
+            className="mt-5 flex items-center justify-between rounded-2xl border border-gold-500/30 px-4 py-3 font-serif text-xl text-ivory"
+          >
+            todas as categorias
+            <span aria-hidden className="text-gold-400">→</span>
+          </Link>
           <MenuGroup title="coleções" items={categorias} onNavigate={onClose} />
           <MenuGroup title="para cada momento" items={ocasioes} onNavigate={onClose} />
           <ul className="mt-6 border-t border-gold-500/20 pt-4">

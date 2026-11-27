@@ -3,6 +3,7 @@
 import { colecoesDaShopify, produtosDaShopify } from "@/lib/shopify/catalogo";
 import { shopifyAtivo } from "@/lib/shopify/storefront";
 import { colecoesDemo, produtosDemo } from "./demo";
+import { secoesDe, type Secao } from "./secoes";
 import type { Colecao, Produto } from "./tipos";
 
 export type { Colecao, Produto } from "./tipos";
@@ -67,6 +68,23 @@ export async function produtosDaColecao(handle: string) {
 
 export async function buscarProduto(handle: string) {
   return (await todosProdutos()).find((p) => p.handle === handle) ?? null;
+}
+
+export type Departamento = { colecao: Colecao; secoes: Secao[]; total: number };
+
+/**
+ * Categorias com as suas seções (Lingerie > Conjuntos, Sutiãs...), para a página de categorias e a
+ * página inicial. Fica de fora o que é +18.
+ */
+export async function departamentos(): Promise<Departamento[]> {
+  const [categorias, produtos] = await Promise.all([listarColecoes("categoria"), todosProdutos()]);
+  const livres = produtos.filter((p) => !p.adulto);
+  return categorias
+    .filter((c) => !c.adulto)
+    .map((colecao) => {
+      const daColecao = livres.filter((p) => p.colecoes.includes(colecao.handle));
+      return { colecao, secoes: secoesDe(daColecao), total: daColecao.length };
+    });
 }
 
 /** Mais vendidos para a página inicial (nunca inclui produtos +18). */

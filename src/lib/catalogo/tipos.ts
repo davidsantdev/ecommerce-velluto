@@ -14,6 +14,7 @@ export type TipoPeca =
   | "sutia"
   | "calcinha"
   | "body"
+  | "corpete"
   | "camisola"
   | "pijama"
   | "robe"
@@ -21,6 +22,7 @@ export type TipoPeca =
   | "biquini"
   | "maio"
   | "saida-de-praia"
+  | "acessorio"
   | "sensual";
 
 export type Cor = { nome: string; hex: string };

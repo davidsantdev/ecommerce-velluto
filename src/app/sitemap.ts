@@ -5,6 +5,7 @@ import { urlAbsoluta } from "@/lib/seo";
 
 const PAGINAS = [
   "/",
+  "/categorias",
   "/cha-de-lingerie",
   "/guia-de-medidas",
   "/entregas-e-prazos",

@@ -83,7 +83,7 @@ O site tem o cadastro "receba as novidades" no rodapé e em Minha conta, e no "m
 | Campo na Shopify | Como preencher |
 | --- | --- |
 | Opções da variante | **Cor** e **Tamanho** (exatamente esses nomes). Estoque por tamanho e cor em cada variante. |
-| Tipo de produto | Conjunto, Sutiã, Calcinha, Body, Camisola, Pijama, Robe, Slip, Biquíni, Maiô, Saída de praia ou Sensual. Define o guia de medidas. |
+| Tipo de produto | Conjunto, Sutiã (ou Top), Calcinha, Body, Corpete, Camisola, Pijama, Robe, Slip, Biquíni, Maiô, Saída de praia, Acessório ou Sensual. Define o guia de medidas e a **seção** da peça: os círculos de seções (Conjuntos, Sutiãs e tops, Bodies, Camisolas...) na página inicial, em Categorias e no topo de cada coleção aparecem sozinhos quando existe peça daquele tipo. |
 | Coleções | Já criadas (22/11/2026): Lingerie, Sleepwear, Moda praia, Noiva, Premium, Sexshop, Chá de lingerie, Noiva e lua de mel, Presente, Dia dos Namorados, Dia a dia. Coloque cada produto nas coleções certas. Não mude o identificador (URL) delas. |
 | Tag `fornecedor` | Peça de **dropshipping** (aparece como "sob encomenda"). |
 | Tag `prazo:3-6` | Dias úteis até o fornecedor postar (só nas peças `fornecedor`). |
@@ -91,7 +91,7 @@ O site tem o cadastro "receba as novidades" no rodapé e em Minha conta, e no "m
 | Tag `selo:novidade` | Selo na foto ("novidade", "bride era"...). |
 | Tag `mais-vendido` | Entra em "peças em destaque" na página inicial. |
 | Tag `adulto` | Produto +18: fora da página inicial, da busca, do Google e do catálogo do Meta. |
-| Descrição | Primeiro parágrafo = texto da peça. Linhas começando com "-" viram a lista de detalhes. |
+| Descrição | Parágrafos = texto da peça. Itens de lista (ou linhas começando com "-") viram a lista de detalhes. |
 | Peso | Preencha (ex.: 0,15 kg): é usado no cálculo do frete. |
 | Fotos | Foto da peça em destaque (como as do Instagram). Anúncio de lingerie no Meta é reprovado com pose sensual. |
 

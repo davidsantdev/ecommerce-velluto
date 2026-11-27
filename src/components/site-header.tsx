@@ -13,7 +13,11 @@ export async function SiteHeader() {
     href: `/colecoes/${c.handle}`,
     label: c.titulo.toLowerCase(),
   });
-  const nav = [...categorias.filter((c) => !c.adulto).map(toLink), toLink(ocasioes[0])];
+  const nav = [
+    { href: "/categorias", label: "categorias" },
+    ...categorias.filter((c) => !c.adulto).map(toLink),
+    toLink(ocasioes[0]),
+  ];
 
   return (
     <>

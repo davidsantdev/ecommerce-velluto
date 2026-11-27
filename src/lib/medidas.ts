@@ -83,6 +83,7 @@ export function guiaDoTipo(tipo: TipoPeca): GuiaId | null {
       return "calcinha";
     case "conjunto":
     case "body":
+    case "corpete":
     case "camisola":
     case "pijama":
     case "robe":

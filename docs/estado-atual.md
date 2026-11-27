@@ -47,7 +47,11 @@
 
 - **Início:** topo de veludo com o emblema, "nossas linhas", presentes de Natal, peças em destaque, "para cada
   momento", garantias, "seu pedido", sobre, frase, Instagram e rodapé.
-- **Coleções** com filtros (tamanho, cor, tipo, preço, só pronta entrega) e ordenação. **Busca.**
+- **Coleções** com seções em círculos no topo (Conjuntos, Sutiãs e tops, Bodies...; o link guarda a seção em
+  `?secao=`), filtros (tamanho, cor, preço, só pronta entrega) e ordenação. **Busca.**
+- **Categorias (`/categorias`):** lista de categorias à esquerda e as seções da escolhida à direita, em círculos
+  com foto. Também em "compre por seção" na página inicial e no menu. As seções saem do tipo das peças, então
+  aparecem sozinhas quando chega peça de um tipo novo (nada a cadastrar). Sem +18.
 - **Produto:** galeria, cor e tamanho (esgotado riscado, toque abre "me avise quando voltar"), guia de medidas
   com calculadora e desenho, "seu tamanho" já escolhido, favoritar, selo pronta entrega ou sob encomenda com
   prazo, "Quando você precisa receber?" (CEP + data), complete o conjunto, botão de compra fixo no celular,

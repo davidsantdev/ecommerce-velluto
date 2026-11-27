@@ -7,6 +7,7 @@ import { HowToOrder } from "@/components/home/how-to-order";
 import { InstagramFeed } from "@/components/home/instagram-feed";
 import { Occasions } from "@/components/home/occasions";
 import { Quote } from "@/components/home/quote";
+import { ShopBySection } from "@/components/home/shop-by-section";
 import { NatalSection } from "@/components/natal";
 import { jsonLdLoja, scriptJsonLd } from "@/lib/seo";
 
@@ -17,6 +18,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={scriptJsonLd(jsonLdLoja())} />
       <Hero />
       <Categories />
+      <ShopBySection />
       <NatalSection />
       <FeaturedProducts />
       <Occasions />
