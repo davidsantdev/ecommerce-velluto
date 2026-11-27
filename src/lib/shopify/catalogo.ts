@@ -19,6 +19,7 @@ const PRODUTO = /* GraphQL */ `
     handle
     title
     description
+    descriptionHtml
     productType
     vendor
     tags
@@ -67,6 +68,7 @@ type ProdutoShopify = {
   handle: string;
   title: string;
   description: string;
+  descriptionHtml: string;
   productType: string;
   vendor: string;
   tags: string[];
@@ -109,7 +111,7 @@ const TIPOS: Record<string, TipoPeca> = {
   conjunto: "conjunto", conjuntos: "conjunto",
   sutia: "sutia", sutias: "sutia", top: "sutia",
   calcinha: "calcinha", calcinhas: "calcinha",
-  body: "body", bodies: "body",
+  body: "body", bodies: "body", corpete: "body", corselet: "body", espartilho: "body",
   camisola: "camisola", camisolas: "camisola",
   pijama: "pijama", pijamas: "pijama", "short doll": "pijama",
   robe: "robe", robes: "robe",
@@ -133,9 +135,42 @@ function lerTag(tags: string[], prefixo: string) {
   return tag ? tag.slice(tag.indexOf(":") + 1).trim() : undefined;
 }
 
-function separarDescricao(texto: string) {
-  const linhas = texto.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  const detalhes = linhas.filter((l) => /^[-•*]/.test(l)).map((l) => l.replace(/^[-•*]\s*/, ""));
+const ENTIDADES: Record<string, string> = {
+  nbsp: " ", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", ordm: "º", ordf: "ª", deg: "°",
+  aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú",
+  Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú",
+  acirc: "â", ecirc: "ê", ocirc: "ô", Acirc: "Â", Ecirc: "Ê", Ocirc: "Ô",
+  atilde: "ã", otilde: "õ", Atilde: "Ã", Otilde: "Õ", agrave: "à", Agrave: "À",
+  ccedil: "ç", Ccedil: "Ç", uuml: "ü",
+};
+
+/** Tira as tags e troca as entidades (o editor da Shopify grava "é" como "&eacute;"). */
+function textoDoHtml(html: string) {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|li|div|h[1-6])>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&([a-z]+);/gi, (inteira, nome: string) => ENTIDADES[nome] ?? inteira);
+}
+
+/**
+ * Parágrafos viram a descrição; itens de lista (ou linhas que começam com "-") viram os detalhes.
+ * Usa o HTML porque o campo "description" da Shopify vem numa linha só, sem as quebras.
+ */
+function separarDescricao(html: string, textoPlano: string) {
+  const itens = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)]
+    .map((m) => textoDoHtml(m[1]).replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const semListas = html ? textoDoHtml(html.replace(/<(ul|ol)[^>]*>[\s\S]*?<\/\1>/gi, "\n")) : textoPlano;
+  const linhas = semListas
+    .split(/\n+/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const detalhes = [
+    ...itens,
+    ...linhas.filter((l) => /^[-•*]/.test(l)).map((l) => l.replace(/^[-•*]\s*/, "")),
+  ];
   const descricao = linhas.filter((l) => !/^[-•*]/.test(l)).join(" ");
   return { descricao, detalhes };
 }
@@ -157,7 +192,7 @@ function converter(p: ProdutoShopify): Produto {
     /aliexpress|dsers/.test(semAcento(p.vendor ?? ""));
   const fornecedor = tagsSimples.some((t) => ["fornecedor", "dropshipping", "sob encomenda", "sob-encomenda"].includes(t));
   const colecoes = p.collections.nodes.map((c) => c.handle);
-  const { descricao, detalhes } = separarDescricao(p.description);
+  const { descricao, detalhes } = separarDescricao(p.descriptionHtml ?? "", p.description);
 
   return {
     id: p.id,
