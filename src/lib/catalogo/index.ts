@@ -4,7 +4,7 @@ import { colecoesDaShopify, produtosDaShopify } from "@/lib/shopify/catalogo";
 import { shopifyAtivo } from "@/lib/shopify/storefront";
 import { colecoesDemo, produtosDemo } from "./demo";
 import { secoesDe, type Secao } from "./secoes";
-import type { Colecao, Produto } from "./tipos";
+import type { Colecao, Imagem, Produto } from "./tipos";
 
 export type { Colecao, Produto } from "./tipos";
 export { nomesTipo } from "./nomes";
@@ -85,6 +85,48 @@ export async function departamentos(): Promise<Departamento[]> {
       const daColecao = livres.filter((p) => p.colecoes.includes(colecao.handle));
       return { colecao, secoes: secoesDe(daColecao), total: daColecao.length };
     });
+}
+
+export type Atalho = { href: string; titulo: string; imagem?: Imagem };
+
+/**
+ * Círculos da página inicial: primeiro as seções (Conjuntos, Sutiãs...), depois as linhas e as ocasiões.
+ * As seções só aparecem quando há peça daquele tipo. Nada +18.
+ */
+export async function atalhosDaInicio(): Promise<Atalho[]> {
+  const [deps, ocasioes, produtos] = await Promise.all([
+    departamentos(),
+    listarColecoes("ocasiao"),
+    todosProdutos(),
+  ]);
+  const livres = produtos.filter((p) => !p.adulto);
+  const fotoDa = (c: Colecao) =>
+    c.imagem ?? livres.find((p) => p.colecoes.includes(c.handle) && p.imagens[0])?.imagens[0];
+
+  const atalhos: Atalho[] = [];
+  const tipos = new Set<string>();
+  for (const d of deps) {
+    for (const s of d.secoes) {
+      if (tipos.has(s.tipo)) continue;
+      tipos.add(s.tipo);
+      atalhos.push({ href: `/colecoes/${d.colecao.handle}?secao=${s.tipo}`, titulo: s.titulo, imagem: s.imagem });
+    }
+  }
+  // Linhas que não são de um tipo de peça só (noiva, premium) e as ocasiões.
+  const linhas = deps.filter((d) => ["noiva", "premium"].includes(d.colecao.handle)).map((d) => d.colecao);
+  for (const c of [...linhas, ...ocasioes]) {
+    atalhos.push({ href: `/colecoes/${c.handle}`, titulo: c.titulo, imagem: fotoDa(c) });
+  }
+  return atalhos;
+}
+
+/** Peças mais novas (pela data de cadastro na Shopify). Sem data, as marcadas como "novidade" vêm antes. */
+export async function novidades(limite = 12) {
+  const produtos = (await todosProdutos()).filter((p) => !p.adulto);
+  const ordenados = produtos.some((p) => p.criadoEm)
+    ? [...produtos].sort((a, b) => (b.criadoEm ?? "").localeCompare(a.criadoEm ?? ""))
+    : [...produtos].sort((a, b) => Number(b.selo === "novidade") - Number(a.selo === "novidade"));
+  return ordenados.slice(0, limite);
 }
 
 /** Mais vendidos para a página inicial (nunca inclui produtos +18). */

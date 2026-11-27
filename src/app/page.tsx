@@ -1,13 +1,13 @@
 import { About } from "@/components/home/about";
-import { Categories } from "@/components/home/categories";
+import { CategoryCircles } from "@/components/home/category-circles";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { Guarantees } from "@/components/home/guarantees";
 import { Hero } from "@/components/home/hero";
 import { HowToOrder } from "@/components/home/how-to-order";
 import { InstagramFeed } from "@/components/home/instagram-feed";
 import { Occasions } from "@/components/home/occasions";
+import { ProductRails } from "@/components/home/product-rails";
 import { Quote } from "@/components/home/quote";
-import { ShopBySection } from "@/components/home/shop-by-section";
 import { NatalSection } from "@/components/natal";
 import { jsonLdLoja, scriptJsonLd } from "@/lib/seo";
 
@@ -17,8 +17,8 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={scriptJsonLd(jsonLdLoja())} />
       <Hero />
-      <Categories />
-      <ShopBySection />
+      <CategoryCircles />
+      <ProductRails />
       <NatalSection />
       <FeaturedProducts />
       <Occasions />

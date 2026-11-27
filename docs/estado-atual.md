@@ -45,8 +45,11 @@
 
 ## O que existe
 
-- **Início:** topo de veludo com o emblema, "nossas linhas", presentes de Natal, peças em destaque, "para cada
-  momento", garantias, "seu pedido", sobre, frase, Instagram e rodapé.
+- **Início:** topo de veludo com o emblema; categorias em círculos com foto (duas fileiras que rolam para o lado,
+  setas no computador: seções, linhas e ocasiões); caixas "novidades" (data de cadastro na Shopify) e "mais
+  vendidos" (ordem de vendas da Shopify, ou tag `mais-vendido`); presentes de Natal, peças em destaque, "para
+  cada momento", garantias, "seu pedido", sobre, frase, Instagram e rodapé. Páginas `/novidades` e
+  `/mais-vendidos`.
 - **Coleções** com seções em círculos no topo (Conjuntos, Sutiãs e tops, Bodies...; o link guarda a seção em
   `?secao=`), filtros (tamanho, cor, preço, só pronta entrega) e ordenação. **Busca.**
 - **Categorias (`/categorias`):** lista de categorias à esquerda e as seções da escolhida à direita, em círculos

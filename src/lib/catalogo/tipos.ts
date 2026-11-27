@@ -69,6 +69,8 @@ export type Produto = {
   maisVendido?: boolean;
   /** Produto +18: fica fora da página inicial, da busca, dos anúncios e do catálogo do Meta. */
   adulto?: boolean;
+  /** Quando a peça foi cadastrada (ISO), para "novidades". */
+  criadoEm?: string;
 };
 
 export type Colecao = {

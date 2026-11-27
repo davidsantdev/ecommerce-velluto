@@ -23,6 +23,7 @@ const PRODUTO = /* GraphQL */ `
     productType
     vendor
     tags
+    createdAt
     options {
       name
       optionValues {
@@ -72,6 +73,7 @@ type ProdutoShopify = {
   productType: string;
   vendor: string;
   tags: string[];
+  createdAt: string;
   options: { name: string; optionValues: { name: string; swatch: { color: string | null } | null }[] }[];
   priceRange: { minVariantPrice: { amount: string } };
   images: { nodes: { url: string; altText: string | null; width: number; height: number }[] };
@@ -221,6 +223,7 @@ function converter(p: ProdutoShopify): Produto {
     selo: lerTag(tags, "selo:"),
     maisVendido: tagsSimples.includes("mais-vendido") || tagsSimples.includes("mais vendido"),
     adulto: tagsSimples.includes("adulto") || colecoes.includes("sexshop"),
+    criadoEm: p.createdAt,
   };
 }
 

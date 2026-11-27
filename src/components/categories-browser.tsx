@@ -60,7 +60,7 @@ export function CategoriesBrowser({ departamentos, ocasioes }: Props) {
           <>
             <Cabecalho titulo={dep.colecao.titulo} href={`/colecoes/${dep.colecao.handle}`} />
             {dep.secoes.length > 0 ? (
-              <ul className="mt-5 grid grid-cols-2 gap-x-2 gap-y-6 min-[400px]:grid-cols-3 lg:grid-cols-5">
+              <ul className="mt-5 grid grid-cols-3 gap-x-1 gap-y-6 lg:grid-cols-5">
                 <Item
                   href={`/colecoes/${dep.colecao.handle}`}
                   titulo="Ver tudo"
@@ -84,7 +84,7 @@ export function CategoriesBrowser({ departamentos, ocasioes }: Props) {
         ) : (
           <>
             <Cabecalho titulo="Para cada momento" />
-            <ul className="mt-5 grid grid-cols-2 gap-x-2 gap-y-6 min-[400px]:grid-cols-3 lg:grid-cols-5">
+            <ul className="mt-5 grid grid-cols-3 gap-x-1 gap-y-6 lg:grid-cols-5">
               {ocasioes.map((o) => (
                 <Item key={o.handle} href={`/colecoes/${o.handle}`} titulo={o.titulo} imagem={o.imagem} />
               ))}
