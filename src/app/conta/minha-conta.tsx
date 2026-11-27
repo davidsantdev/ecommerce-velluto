@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
 import { buttonClasses } from "@/components/button-link";
-import { ArrowRightIcon, BagIcon, HeartIcon, PinIcon, RulerIcon, WhatsAppIcon } from "@/components/icons";
+import { ArrowRightIcon, BagIcon, BowIcon, HeartIcon, PinIcon, RulerIcon, WhatsAppIcon } from "@/components/icons";
 import { Modal } from "@/components/modal";
+import { NewsletterForm } from "@/components/newsletter-form";
 import { ProductCard } from "@/components/product-card";
 import { SizeGuide } from "@/components/size-guide";
 import type { Produto } from "@/lib/catalogo/tipos";
@@ -25,7 +26,7 @@ export function MinhaConta({ contaShopifyUrl }: { contaShopifyUrl?: string }) {
           <>
             <p>
               Veja o status e o rastreio de cada pedido, seus endereços salvos e compre de novo. Para entrar, é só o seu
-              e-mail: a gente manda um código, sem senha para lembrar.
+              e-mail: a gente manda um código, sem senha para lembrar. Primeira vez? A conta é criada na hora.
             </p>
             <a href={contaShopifyUrl} className={buttonClasses("wine", "mt-4")}>
               entrar com meu e-mail <ArrowRightIcon className="size-4" />
@@ -57,6 +58,11 @@ export function MinhaConta({ contaShopifyUrl }: { contaShopifyUrl?: string }) {
       ) : (
         <div className="h-40 animate-pulse rounded-3xl bg-cream/60" />
       )}
+
+      <Cartao titulo="novidades por e-mail" icone={<BowIcon className="size-6" />}>
+        <p>Lançamentos, peças que voltaram e promoções, direto no seu e-mail.</p>
+        <NewsletterForm origem="conta" className="mt-4" />
+      </Cartao>
 
       <QueroTrocar />
     </div>

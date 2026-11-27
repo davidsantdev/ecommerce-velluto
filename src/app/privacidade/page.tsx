@@ -52,6 +52,10 @@ export default function PrivacidadePage() {
             <strong>Avisos de estoque:</strong> o e-mail que você deixa em “me avise quando voltar”.
           </li>
           <li>
+            <strong>Novidades por e-mail:</strong> o e-mail que você cadastra para receber novidades e promoções, com a
+            data em que você aceitou. Para sair, use o link no fim de qualquer e-mail nosso.
+          </li>
+          <li>
             <strong>Navegação e anúncios:</strong> páginas visitadas e de qual anúncio ou link você veio. Os cookies de
             marketing só são usados se você aceitar.
           </li>

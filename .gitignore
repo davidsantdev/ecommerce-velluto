@@ -43,3 +43,6 @@ next-env.d.ts
 
 # dados gravados pelo site (listas do chá, avisos de estoque)
 /.data/
+
+# lista de novidades exportada (tem e-mails de clientes)
+/novidades-para-shopify.csv

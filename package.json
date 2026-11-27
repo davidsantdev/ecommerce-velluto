@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "shopify:configurar": "node --env-file=.env.local scripts/configurar-shopify.mjs",
+    "novidades:exportar": "node --env-file=.env.local scripts/exportar-novidades.mjs",
     "verificar": "next typegen && tsc --noEmit && eslint && next build"
   },
   "dependencies": {

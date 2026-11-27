@@ -55,7 +55,10 @@
 - **Sacola lateral:** quantidade, barra de frete grátis, sugestões (conjunto e "garante o frete grátis"),
   presente com bilhete e "sem preço no pacote", prazo por CEP e data, finalizar pela Shopify ou pelo WhatsApp
   (mensagem pronta). Cliente da região com peças de pronta entrega é levada ao WhatsApp.
-- **Minha conta:** pedidos (página da Shopify), meus tamanhos, favoritos, minhas listas, "quero trocar".
+- **Minha conta:** pedidos (página da Shopify), meus tamanhos, favoritos, minhas listas, novidades por e-mail,
+  "quero trocar".
+- **Novidades por e-mail:** cadastro no rodapé, em Minha conta e no "me avise quando voltar" (se marcar). Com
+  consentimento escrito, campo-isca contra robôs e limite de 5 tentativas a cada 10 minutos por endereço.
 - **Chá de lingerie:** página explicativa, criar lista (data, tamanhos, entrega na casa da noiva ou não), link
   secreto de edição, link público para as convidadas, presentear no tamanho certo, peça reservada/comprada some
   para as outras. Endereço e contato da noiva não aparecem para as convidadas.
@@ -91,6 +94,12 @@
   configurado.
 - **Login:** contas novas da Shopify (código por e-mail), abertas pela "Minha conta". Integrar a Customer Account
   API dentro do site fica para depois de a loja estar no ar.
+- **Cadastro de clientes e novidades (26/11/2026):** sem banco próprio. A Shopify é o cadastro (Clientes): quem
+  compra, entra na conta ou assina as novidades fica lá, com o consentimento de e-mail. As campanhas saem pelo
+  Shopify Email (grátis até 10 mil e-mails/mês, com descadastro). Sem o token da Admin API, os cadastros ficam
+  no Redis ou em `.data` e vão para a Shopify com `npm run novidades:exportar` (operacao.md, 2.4.1).
+- **Descrição dos produtos:** o site lê o HTML da descrição (parágrafos viram o texto, itens de lista viram os
+  detalhes), porque o campo de texto simples da Shopify vem numa linha só.
 - **Frete no checkout:** o plano Basic da Shopify não tem frete calculado por transportadora. Saídas: app Gadol +
   Melhor Envio (o Melhor Envio diz que funciona em todos os planos, sem custo; confirmar) ou tabela por região e
   peso. Detalhes em operacao.md, item 2.7.
@@ -114,6 +123,11 @@
 ## Pendências do sócio
 
 - [ ] Cadastrar os produtos na Shopify (operacao.md, item 2.5) e tirar o `# ` das linhas da Shopify no `.env.local`.
+      Andamento (26/11/2026): 28 peças parecidas com as do Instagram importadas no DSers (lista de importação).
+      Regra de preço do DSers: custo da peça × 3,1 a 10 por faixa (cobre imposto, frete de US$ 3,50 e margem de
+      2,5×), centavos ,90. 16 já com nome, descrição, coleções e cores em português; 1 enviada à Shopify como
+      rascunho ("Camisola de cetim com renda"). Falta: terminar as outras 12, enviar todas como rascunho, pôr a tag
+      `importado` em todas (Shopify > Produtos > selecionar > Adicionar tags) e o sócio aprovar os preços.
 - [ ] Mercado Pago com Pix "personalizado" e decisão das parcelas (2.6).
 - [ ] Escolher a saída do frete (2.7) e, se quiser o valor no site, o token do Melhor Envio.
 - [ ] Pixel e token da API de Conversões (3).

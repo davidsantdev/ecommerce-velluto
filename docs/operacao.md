@@ -43,7 +43,8 @@ Na Vercel o site não tem "disco" para guardar arquivos. Escolha um:
   (Configurações > Apps > "Desenvolver apps no Dev Dashboard"). Com um app de lá instalado na loja, coloque
   `SHOPIFY_ADMIN_TOKEN` no `.env.local` e rode `npm run shopify:configurar`: as listas e os avisos aparecem
   em **Conteúdo > Metaobjetos**. Escopos: `read_products`, `read_inventory`, `read_orders`,
-  `read_metaobject_definitions`, `write_metaobject_definitions`, `read_metaobjects`, `write_metaobjects`.
+  `read_metaobject_definitions`, `write_metaobject_definitions`, `read_metaobjects`, `write_metaobjects`,
+  `read_customers`, `write_customers` (os dois últimos põem quem assina as novidades direto nos clientes).
 - **C. Servidor próprio (VPS):** não precisa de nada; o site grava na pasta `.data` (ou em `DATA_DIR`).
 
 ### 2.3.1 Webhooks (depois que o site novo estiver no ar)
@@ -62,6 +63,21 @@ Não crie antes do lançamento: com o site antigo no ar, a Shopify recebe erro e
   "Meus tamanhos", favoritos e listas ficam no site.
 - Para "comprar de novo", devolução e cancelamento pela conta: Configurações > Contas de clientes >
   **Ações do pedido** (decisão sua).
+- **O cadastro de clientes é a Shopify** (Clientes): quem compra, quem entra na conta e quem assina as
+  novidades fica lá, com o consentimento de e-mail registrado. Não existe outro banco de clientes.
+
+### 2.4.1 Novidades por e-mail (você)
+O site tem o cadastro "receba as novidades" no rodapé e em Minha conta, e no "me avise quando voltar".
+1. **Caixinha no pagamento:** Configurações > **Checkout** > **Opções de marketing** > ligue
+   "Mostrar caixa de seleção para inscrição de marketing por e-mail" (deixe **desmarcada** por padrão).
+2. **App de envio:** Shopify App Store > **Shopify Email** (da própria Shopify) > Instalar. É grátis até
+   10 mil e-mails por mês. Ele já manda só para quem aceitou e põe o link de descadastro em cada e-mail.
+3. **Mandar uma campanha:** Marketing > Criar campanha > Shopify Email > escolha um modelo, troque o texto
+   e as fotos, público "Clientes inscritos no marketing por e-mail" > Enviar (dá para mandar um teste antes).
+4. **Onde caem os cadastros do site:**
+   - com o token da Admin API (2.3, opção B): direto em **Clientes**, com a tag `novidades`;
+   - sem o token: no Redis (Vercel) ou na pasta `.data`. Para levar à Shopify, rode
+     `npm run novidades:exportar` e importe o arquivo em **Clientes > Importar**. Depois apague o arquivo.
 
 ### 2.5 Cadastro de produtos (o que o site entende)
 | Campo na Shopify | Como preencher |

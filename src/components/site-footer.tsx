@@ -5,6 +5,7 @@ import { cssVars, reveal } from "@/lib/motion";
 import { contact, external, natal, whatsappLink } from "@/lib/site";
 import { Emblem } from "./emblem";
 import { InstagramIcon, WhatsAppIcon } from "./icons";
+import { NewsletterForm } from "./newsletter-form";
 import { Snowfall } from "./natal";
 import { PreferenciasCookies } from "./tracking";
 import { Divider } from "./ornaments";
@@ -77,6 +78,19 @@ export async function SiteFooter() {
             </p>
           </li>
         </ul>
+
+        <section
+          aria-labelledby="novidades-titulo"
+          {...reveal("fade", 200)}
+          className="mx-auto mt-14 max-w-xl border-t border-gold-500/15 pt-10 text-center"
+        >
+          <p className="text-[0.62rem] uppercase tracking-[0.3em] text-gold-400">por e-mail</p>
+          <h3 id="novidades-titulo" className="mt-3 font-serif text-2xl text-ivory italic md:text-3xl">
+            receba as novidades
+          </h3>
+          <p className="mt-2 text-sm text-blush/80">Lançamentos, peças que voltaram e promoções. Sem exagero.</p>
+          <NewsletterForm tema="escuro" origem="rodape" className="mt-6 text-left" />
+        </section>
 
         <nav
           aria-label="Coleções, ocasiões e ajuda"
