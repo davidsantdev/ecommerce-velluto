@@ -41,7 +41,7 @@
 | (e) Lista do chá de lingerie | Feita (criar, link público, presentear, reservar, comprado pelo webhook) |
 | (f) Trocas e páginas institucionais | Feita (textos para o sócio revisar) |
 | (g) Pixel e medição | Feita (falta o ID do Pixel e o token da API de Conversões) |
-| (h) Publicação | Falta: GitHub, Vercel e chaves (dependem do sócio) |
+| (h) Publicação | GitHub feito (01/12/2026). Falta: Vercel e chaves (dependem do sócio) |
 
 ## O que existe
 
@@ -138,7 +138,8 @@
 - [ ] Mercado Pago com Pix "personalizado" e decisão das parcelas (2.6).
 - [ ] Escolher a saída do frete (2.7) e, se quiser o valor no site, o token do Melhor Envio.
 - [ ] Pixel e token da API de Conversões (3).
-- [ ] GitHub: criar o repositório privado vazio `donna-velluto` (para eu enviar o código).
+- [x] GitHub: código enviado em 01/12/2026 para davidsantdev/ecommerce-velluto. Está **público**; o sócio vai
+      mudar para privado (Settings > Danger Zone > Change visibility).
 - [ ] Vercel: criar o projeto e, no lançamento, trocar o domínio (5).
 - [ ] CNPJ ou CPF e e-mail de contato (aparecem na política de privacidade e nos termos: `src/lib/loja.ts`).
 - [ ] Revisar os textos das políticas.
@@ -161,7 +162,7 @@
 - Shopify: (a preencher)
 - Meta (Pixel, Catálogo): (a preencher)
 - Domínio: www.donnavelluto.com.br (HostGator; aponta para a Vercel, projeto `velluto`)
-- GitHub do site atual: davidsantdev/velluto. Loja nova: (repositório a criar)
+- GitHub do site atual: davidsantdev/velluto. Loja nova: davidsantdev/ecommerce-velluto (branch main)
 
 ## Comandos
 
