@@ -1,6 +1,6 @@
 # Estado atual: loja Donna Velluto
 
-Última atualização: 22/11/2026. Passo a passo de configuração e do dia a dia: [operacao.md](operacao.md).
+Última atualização: 01/12/2026. Passo a passo de configuração e do dia a dia: [operacao.md](operacao.md).
 
 ## Resumo
 
@@ -50,6 +50,11 @@
   vendidos" (ordem de vendas da Shopify, ou tag `mais-vendido`); presentes de Natal, peças em destaque, "para
   cada momento", garantias, "seu pedido", sobre, frase, Instagram e rodapé. Páginas `/novidades` e
   `/mais-vendidos`.
+- **Natal (topo da página inicial):** ao abrir, as laterais se montam sozinhas. Esquerda: árvore que cresce e
+  acende, presentes e rena. Direita: Papai Noel que espia da borda, entra e acena, saco de presentes e boneco de
+  neve. O trenó passa no céu a cada 32 segundos. No celular, o Papai Noel e a rena espiam ao lado do emblema. Desenho
+  em `src/components/natal-cena.tsx`, animação em `src/app/natal.css`; `natal.ativo` em `src/lib/site.ts` desliga
+  tudo.
 - **Coleções** com seções em círculos no topo (Conjuntos, Sutiãs e tops, Bodies...; o link guarda a seção em
   `?secao=`), filtros (tamanho, cor, preço, só pronta entrega) e ordenação. **Busca.**
 - **Categorias (`/categorias`):** lista de categorias à esquerda e as seções da escolhida à direita, em círculos

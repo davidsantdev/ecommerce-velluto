@@ -28,8 +28,9 @@ export function whatsappLink(message = "Oi! Vim pelo site da VELLUTO e quero faz
 }
 
 /**
- * Tema de Natal: neve dourada, bolinhas no topo, recados de Natal na faixa e a
- * seção de presentes. Depois das festas, mude `ativo` para `false`.
+ * Tema de Natal: cena animada nas laterais do topo (árvores, Papai Noel, rena,
+ * trenó), neve dourada, bolinhas, recados de Natal na faixa e a seção de
+ * presentes. Depois das festas, mude `ativo` para `false`.
  */
 export const natal = {
   ativo: true,

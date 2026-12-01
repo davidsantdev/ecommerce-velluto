@@ -126,10 +126,10 @@ export function Snowfall({ count = 30, seed = 7, className = "inset-0" }: Snowfa
 
 // [esquerda %, comprimento do fio, raio da bola, atraso do balanço, aparece no celular]
 const BAUBLES: [number, number, number, number, boolean][] = [
-  [5, 30, 11, 0, true],
-  [13, 96, 16, 1.3, false],
-  [86, 62, 15, 0.6, false],
-  [94, 22, 11, 1.9, true],
+  [3, 22, 11, 0, true],
+  [23, 62, 15, 1.3, false],
+  [77, 48, 15, 0.6, false],
+  [97, 30, 11, 1.9, true],
 ];
 
 function Bauble({ thread, r }: { thread: number; r: number }) {

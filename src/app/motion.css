@@ -188,8 +188,9 @@
   .draw .draw-fill {
     transform-box: fill-box;
     transform-origin: center;
+    /* `backwards`: com `both`, cada detalhe pronto prenderia uma camada no navegador. */
     animation: pop-in 0.9s var(--ease-silk) calc(var(--d, 0s) + var(--reveal-delay, 0s) + var(--fill-delay, 1.6s))
-      both;
+      backwards;
   }
 
   /* Revelação ao rolar: só esconde quando o script do <head> confirmou JS. */

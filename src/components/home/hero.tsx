@@ -3,6 +3,7 @@ import { ButtonLink } from "../button-link";
 import { Emblem } from "../emblem";
 import { ArrowRightIcon, HeartIcon } from "../icons";
 import { HangingBaubles, Snowfall } from "../natal";
+import { NatalCena } from "../natal-cena";
 import { Divider, Sparkle } from "../ornaments";
 
 // Estrelinhas que piscam no veludo: [esquerda %, topo %, tamanho px, atraso s].
@@ -40,7 +41,8 @@ export function Hero() {
         ))}
       </div>
 
-      {/* Natal: neve dourada e bolinhas penduradas, sem mudar a altura do topo. */}
+      {/* Natal: cena nas laterais, neve dourada e bolinhas penduradas, atrás dos textos. */}
+      <NatalCena />
       <Snowfall />
       <HangingBaubles />
 
