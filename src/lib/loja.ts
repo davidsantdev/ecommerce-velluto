@@ -33,7 +33,7 @@ export const loja = {
     impostoNaEntrega: false as boolean | null,
   },
 
-  /** Embalagem usada na cotação do Melhor Envio (caixa pequena de lingerie). */
+  /** Embalagem usada na cotação da SuperFrete (caixa pequena de lingerie). */
   pacote: { alturaCm: 6, larguraCm: 12, comprimentoCm: 17, pesoBaseKg: 0.1, pesoPorPecaKg: 0.15 },
 
   /**

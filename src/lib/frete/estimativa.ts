@@ -1,7 +1,7 @@
 // Estimativa de prazo de entrega por CEP, em dias úteis.
 // São médias dos Correios (SEDEX = "mais rápida", PAC = "mais econômica") a partir de
-// Novo Repartimento (PA). Quando o Melhor Envio estiver ligado, os prazos e valores
-// passam a vir da cotação real (ver src/lib/frete/melhor-envio.ts).
+// Novo Repartimento (PA). Com a SuperFrete ligada, os prazos e valores das peças de
+// pronta entrega passam a vir da cotação real (ver src/app/actions/frete.ts).
 import type { Origem } from "@/lib/catalogo/tipos";
 import { loja } from "@/lib/loja";
 import { cidadeDaRegiao, limparCep, ufDoCep, type UF } from "./cep";
@@ -66,11 +66,11 @@ export type OpcaoEntrega = {
   dataMin: string;
   dataMax: string;
   chega?: Chegada;
-  /** Valor do frete (só com a cotação real do Melhor Envio). 0 = grátis. */
+  /** Valor do frete (só com a cotação real da SuperFrete). 0 = grátis. */
   preco?: number;
 };
 
-/** Cotação real (Melhor Envio) para as peças de pronta entrega: substitui as médias. */
+/** Cotação real (SuperFrete) para as peças de pronta entrega: substitui as médias. */
 export type CotacaoReal = {
   rapida: { nome: string; preco: number; diasMin: number; diasMax: number } | null;
   economica: { nome: string; preco: number; diasMin: number; diasMax: number } | null;

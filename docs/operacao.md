@@ -110,21 +110,25 @@ Preço "de/por" (comparar com): só use se o preço "de" foi praticado de verdad
    sugiro até 3x sem juros acima de R$ 150 e o resto com juros, conferindo a taxa no painel do Mercado Pago.
 5. Configurações > **Checkout**: forma de contato **e-mail**; peça **CPF** (necessário para nota e transporte).
 
-### 2.7 Frete (escolha uma saída)
-- **A. App Gadol + Melhor Envio (recomendado testar primeiro):** o Melhor Envio informa que, pela parceria
-  com a Gadol, o cálculo de frete no checkout e as etiquetas funcionam em todos os planos da Shopify, sem
-  custo extra. Instale os apps da Gadol e conecte a conta do Melhor Envio (grátis). Confirme no app que não
-  há cobrança antes de ativar.
-- **B. Tabela por região e peso (funciona em qualquer plano):** Configurações > **Envio e entrega** >
-  Perfil geral > crie zonas (Pará; Norte; Nordeste; Centro-Oeste; Sudeste; Sul) com duas taxas cada:
-  **Mais econômica** e **Mais rápida**, por faixa de peso, usando os valores do Melhor Envio. E a taxa
-  **grátis** na econômica com "pedido acima de R$ 199".
-- **Entrega local e retirada:** em Envio e entrega, ative **Entrega local** (CEPs de Novo Repartimento:
-  68473 e 68474) e **Retirada no local**.
-- **Etiquetas:** gere no Melhor Envio ou no SuperFrete (aceitam CPF, sem mensalidade).
-- No site, a cotação em tempo real (preço por CEP na página e na sacola) liga com:
-  `MELHOR_ENVIO_TOKEN` (Melhor Envio > Integrações > Permissões de acesso > gerar token) e
-  `MELHOR_ENVIO_CONTATO` (um e-mail técnico).
+### 2.7 Frete: SuperFrete (decidido em 02/12/2026)
+- **Conta e token:** a SuperFrete não tem mensalidade (paga só a etiqueta que emitir). No painel, em
+  **Integrações** > **Desenvolvedores**, gere o token e coloque no `.env.local` (e na Vercel):
+  `SUPERFRETE_TOKEN` e `SUPERFRETE_CONTATO` (um e-mail técnico). Com isso o site mostra o valor real do frete
+  por CEP na página da peça e na sacola (PAC, SEDEX e Mini Envios dos Correios, Jadlog e Loggi; só aparecem os
+  serviços ligados no token). O token não vence; trate como senha.
+- **No checkout da Shopify:** no plano **Basic** a Shopify não deixa app nenhum calcular o frete na hora do
+  pagamento (só nos planos Shopify, Advanced e Plus). Saídas:
+  - **A. Tabela por região e peso (qualquer plano, sem custo):** Configurações > **Envio e entrega** > Perfil
+    geral > zonas (Pará; Norte; Nordeste; Centro-Oeste; Sudeste; Sul) com duas taxas cada, **Mais econômica**
+    e **Mais rápida**, por faixa de peso, com os valores da SuperFrete. E a econômica **grátis** acima de R$ 199.
+  - **B. Valor exato da SuperFrete no pagamento:** o site cota, cria o pedido em rascunho na Shopify com esse
+    frete e manda a cliente pagar (precisa do token da Admin API; ainda não feito).
+  - **C. Subir de plano** e usar o app SuperFrete da Shopify (confirmar com a SuperFrete se o app mostra o frete
+    no checkout; a página do app não diz).
+- **Retirada e entrega na cidade:** em Envio e entrega, ative **Retirada no local** (endereço, horário e
+  instruções que vão no e-mail "pedido pronto") e **Entrega local** (CEPs de Novo Repartimento: 68473 e 68474).
+- **Etiquetas:** no painel da SuperFrete (aceita CPF). O app SuperFrete da Shopify lê os pedidos para emitir as
+  etiquetas (conferir no primeiro pedido).
 
 ### 2.8 E-mails, políticas e domínio
 1. Configurações > **Notificações**: confira que estão em português, coloque o logo e as cores

@@ -36,7 +36,7 @@
 | --- | --- |
 | (a) Base com catálogo de demonstração | Feita |
 | (b) Produto, tamanhos, guia de medidas e sacola | Feita (sacola local; checkout Shopify pronto para ligar) |
-| (c) Frete e prazo | Feita (prazos estimados por CEP; valor real liga com o token do Melhor Envio) |
+| (c) Frete e prazo | Feita (prazos estimados por CEP; valor real liga com o token da SuperFrete) |
 | (d) Login, minha conta e meus tamanhos | Feita (login/pedidos pela conta da Shopify; tamanhos, favoritos e listas no site) |
 | (e) Lista do chá de lingerie | Feita (criar, link público, presentear, reservar, comprado pelo webhook) |
 | (f) Trocas e páginas institucionais | Feita (textos para o sócio revisar) |
@@ -122,9 +122,10 @@
   no Redis ou em `.data` e vão para a Shopify com `npm run novidades:exportar` (operacao.md, 2.4.1).
 - **Descrição dos produtos:** o site lê o HTML da descrição (parágrafos viram o texto, itens de lista viram os
   detalhes), porque o campo de texto simples da Shopify vem numa linha só.
-- **Frete no checkout:** o plano Basic da Shopify não tem frete calculado por transportadora. Saídas: app Gadol +
-  Melhor Envio (o Melhor Envio diz que funciona em todos os planos, sem custo; confirmar) ou tabela por região e
-  peso. Detalhes em operacao.md, item 2.7.
+- **Frete: SuperFrete (decisão de 02/12/2026).** O site cota em tempo real com o token da SuperFrete. No
+  checkout da Shopify, o plano Basic não aceita frete calculado por app: tabela por região e peso, pedido em
+  rascunho com o valor exato, ou subir de plano. Retirada e entrega na cidade são da própria Shopify.
+  Detalhes em operacao.md, item 2.7.
 - **Pix:** usar o modo "Pix personalizado" do app Mercado Pago (prazo configurável). O modo "sem redirecionamento"
   vence em 7 minutos.
 - **Sem urgência falsa, sem preço "de/por" inventado, sem avaliações inventadas** (seção de avaliações só com app
@@ -151,7 +152,7 @@
       rascunho ("Camisola de cetim com renda"). Falta: terminar as outras 12, enviar todas como rascunho, pôr a tag
       `importado` em todas (Shopify > Produtos > selecionar > Adicionar tags) e o sócio aprovar os preços.
 - [ ] Mercado Pago com Pix "personalizado" e decisão das parcelas (2.6).
-- [ ] Escolher a saída do frete (2.7) e, se quiser o valor no site, o token do Melhor Envio.
+- [ ] Gerar o token da SuperFrete (`SUPERFRETE_TOKEN`) e escolher a saída do frete no checkout (2.7).
 - [ ] Pixel e token da API de Conversões (3).
 - [x] GitHub: código enviado em 01/12/2026 para davidsantdev/ecommerce-velluto. Está **público**; o sócio vai
       mudar para privado (Settings > Danger Zone > Change visibility).

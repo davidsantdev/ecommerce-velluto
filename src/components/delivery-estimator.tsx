@@ -32,7 +32,7 @@ function cotar(cep: string, pecas: number) {
   return cotacoes.get(chave)!;
 }
 
-/** Cotação real do Melhor Envio para o CEP (null enquanto não chega ou se não estiver ligado). */
+/** Cotação real da SuperFrete para o CEP (null enquanto não chega ou se não estiver ligada). */
 function useCotacao(cep: string, pecas: number) {
   const [resultado, setResultado] = useState<{ chave: string; valor: CotacaoReal | null } | null>(null);
   const chave = `${cep}:${pecas}`;
