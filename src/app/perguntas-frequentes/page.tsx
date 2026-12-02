@@ -46,12 +46,23 @@ const perguntas: { p: string; r: React.ReactNode }[] = [
   },
   {
     p: "Vocês entregam em Novo Repartimento e região?",
-    r: "Sim! Finalize pelo WhatsApp e a gente combina a entrega ou a retirada com você.",
+    r: "Sim! Em Novo Repartimento a retirada é grátis. Finalize pelo WhatsApp e a gente combina a entrega ou a retirada com você.",
+  },
+  {
+    p: "Quanto custa o frete?",
+    r: (
+      <>
+        É um valor fixo para cada região do Brasil, de {formatarPreco(Math.min(...loja.frete.regioes.map((r) => r.valor)))} a{" "}
+        {formatarPreco(Math.max(...loja.frete.regioes.map((r) => r.valor)))}. A tabela completa está em{" "}
+        <Link href="/entregas-e-prazos">entregas e prazos</Link>, e o valor aparece assim que você coloca o CEP na página
+        da peça ou na sacola.
+      </>
+    ),
   },
   {
     p: "Tem frete grátis?",
     r: loja.freteGratis.ativo
-      ? `Tem: nas compras a partir de ${formatarPreco(loja.freteGratis.aPartirDe)}, na opção de entrega econômica. A barrinha na sacola mostra quanto falta.`
+      ? `Tem: nas compras a partir de ${formatarPreco(loja.freteGratis.aPartirDe)}, para todo o Brasil. A barrinha na sacola mostra quanto falta.`
       : "Consulte as condições na sacola, na hora de finalizar.",
   },
   {

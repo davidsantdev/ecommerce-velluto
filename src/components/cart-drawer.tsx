@@ -32,13 +32,23 @@ export function CartDrawer({ modo }: { modo: ModoCheckout }) {
   const [entrega] = useEntrega();
   const itensPrazo = sacola.linhas.map((l) => ({ origem: l.origem, prazoFornecedor: l.prazoFornecedor }));
   const freteGratis = loja.freteGratis.ativo && subtotal >= loja.freteGratis.aPartirDe;
-  const estimativa = useEstimativa(itensPrazo, { pecas: quantidade, freteGratis });
+  const estimativa = useEstimativa(itensPrazo, { freteGratis });
   const [etapa, setEtapa] = useState<"sacola" | "whatsapp" | "enviado">("sacola");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
 
   const local = estimativa?.atendimentoLocal ?? false;
   const preferirWhatsapp = modo === "whatsapp" || local;
+  const envio = estimativa?.opcoes.find((o) => o.id === "economica");
+  const notaFrete = freteGratis
+    ? "frete grátis ✨"
+    : estimativa?.opcoes.some((o) => o.id === "retirada")
+      ? "retirada grátis ou entrega na cidade"
+      : envio?.preco !== undefined
+        ? `+ frete ${formatarPreco(envio.preco)} para ${estimativa?.regiaoFrete ?? "a sua região"}`
+        : modo === "shopify"
+          ? "frete pela tabela da sua região, no pagamento"
+          : "informe o CEP aqui embaixo para ver o frete";
 
   const fechar = () => {
     fecharSacola();
@@ -89,13 +99,7 @@ export function CartDrawer({ modo }: { modo: ModoCheckout }) {
               <span className="text-[0.66rem] uppercase tracking-[0.22em] text-ink/70">subtotal</span>
               <span className="font-serif text-2xl text-wine-800">{formatarPreco(subtotal)}</span>
             </div>
-            <p className="-mt-2 text-right text-xs text-ink/60">
-              {freteGratis
-                ? "frete grátis ✨"
-                : modo === "shopify"
-                  ? "frete e descontos de kit calculados no pagamento"
-                  : "frete combinado no WhatsApp"}
-            </p>
+            <p className="-mt-2 text-right text-xs text-ink/60">{notaFrete}</p>
             {erro && (
               <p role="alert" className="text-sm text-wine-700">
                 {erro}
@@ -162,7 +166,6 @@ export function CartDrawer({ modo }: { modo: ModoCheckout }) {
           <Presente />
           <DeliveryEstimator
             itens={itensPrazo}
-            pecas={quantidade}
             freteGratis={freteGratis}
             notaValor={
               modo === "shopify" ? "O valor do frete aparece no pagamento." : "O valor do frete a gente combina no WhatsApp."
@@ -424,10 +427,10 @@ function FinalizarWhatsapp({
   onEnviado: () => void;
   freteGratis: boolean;
 }) {
-  const { sacola, quantidade } = useSacola();
+  const { sacola } = useSacola();
   const [entrega] = useEntrega();
   const itensPrazo = sacola.linhas.map((l) => ({ origem: l.origem, prazoFornecedor: l.prazoFornecedor }));
-  const estimativa = useEstimativa(itensPrazo, { pecas: quantidade, freteGratis });
+  const estimativa = useEstimativa(itensPrazo, { freteGratis });
   const [nome, setNome] = useState("");
   const [pagamento, setPagamento] = useState("Pix");
   const [opcaoId, setOpcaoId] = useState<string>("");
@@ -513,7 +516,14 @@ function FinalizarWhatsapp({
                   className="mt-1 accent-wine-700"
                 />
                 <span>
-                  <span className="block text-sm font-medium">{o.nome}</span>
+                  <span className="block text-sm font-medium">
+                    {o.nome}
+                    {o.preco !== undefined && (
+                      <span className="ml-2 font-normal text-wine-700">
+                        {o.preco === 0 ? "grátis" : formatarPreco(o.preco)}
+                      </span>
+                    )}
+                  </span>
                   <span className="block text-xs text-ink/65">{o.detalhe}</span>
                 </span>
               </label>

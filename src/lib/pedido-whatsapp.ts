@@ -38,7 +38,9 @@ export function mensagemDoPedido({ sacola, entrega, nome, pagamento, opcao, cida
     partes.push(`CEP: ${mascararCep(entrega.cep)}${cidadeRegiao ? ` (${cidadeRegiao})` : ""}`);
   }
   if (opcao) {
-    partes.push(`Entrega: ${opcao.nome.toLowerCase()}, ${opcao.detalhe}`);
+    const frete = opcao.preco === undefined ? "" : opcao.preco === 0 ? " (grátis)" : ` (${formatarPreco(opcao.preco)})`;
+    partes.push(`Entrega: ${opcao.nome.toLowerCase()}${frete}, ${opcao.detalhe}`);
+    if (opcao.preco) partes.push(`Total com frete: ${formatarPreco(subtotal + opcao.preco)}`);
   }
   if (entrega.dataDesejada) {
     partes.push(`Preciso receber até: ${dataLonga(entrega.dataDesejada)}`);

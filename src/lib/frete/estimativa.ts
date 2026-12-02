@@ -1,7 +1,6 @@
-// Estimativa de prazo de entrega por CEP, em dias úteis.
-// São médias dos Correios (SEDEX = "mais rápida", PAC = "mais econômica") a partir de
-// Novo Repartimento (PA). Com a SuperFrete ligada, os prazos e valores das peças de
-// pronta entrega passam a vir da cotação real (ver src/app/actions/frete.ts).
+// Opções de entrega por CEP: prazo estimado em dias úteis (médias dos Correios a partir de
+// Novo Repartimento, PA: SEDEX = "mais rápida", PAC = "mais econômica") e o valor do frete,
+// que é fixo por região (tabela em loja.frete).
 import type { Origem } from "@/lib/catalogo/tipos";
 import { loja } from "@/lib/loja";
 import { cidadeDaRegiao, limparCep, ufDoCep, type UF } from "./cep";
@@ -60,26 +59,27 @@ export function avisoImpostoImportado() {
 export type Chegada = "sim" | "talvez" | "nao";
 
 export type OpcaoEntrega = {
-  id: "local" | "rapida" | "economica" | "internacional";
+  id: "retirada" | "local" | "rapida" | "economica" | "internacional";
   nome: string;
   detalhe: string;
   dataMin: string;
   dataMax: string;
   chega?: Chegada;
-  /** Valor do frete (só com a cotação real da SuperFrete). 0 = grátis. */
+  /** Valor do frete pela tabela da região. 0 = grátis; sem valor = combinado pelo WhatsApp. */
   preco?: number;
 };
 
-/** Cotação real (SuperFrete) para as peças de pronta entrega: substitui as médias. */
-export type CotacaoReal = {
-  rapida: { nome: string; preco: number; diasMin: number; diasMax: number } | null;
-  economica: { nome: string; preco: number; diasMin: number; diasMax: number } | null;
-};
+/** Linha da tabela de frete do estado (loja.frete). */
+export function regiaoDoFrete(uf: UF) {
+  return loja.frete.regioes.find((r) => r.ufs.includes(uf)) ?? null;
+}
 
 export type Estimativa = {
   cep: string;
   uf: UF;
   cidadeRegiao: string | null;
+  /** Região da tabela de frete ("Pará", "Nordeste"...). */
+  regiaoFrete: string | null;
   /** Cliente da região com todas as peças de pronta entrega: atendimento pelo WhatsApp. */
   atendimentoLocal: boolean;
   /** Tem peça que não está com a gente (fornecedor no Brasil ou importada). */
@@ -116,15 +116,13 @@ export function estimarEntrega({
   itens,
   dataDesejada,
   agora = new Date(),
-  cotacao,
   freteGratis = false,
 }: {
   cep: string;
   itens: ItemPrazo[];
   dataDesejada?: string;
   agora?: Date;
-  cotacao?: CotacaoReal | null;
-  /** O pedido já chegou no frete grátis (vale para a opção econômica). */
+  /** O pedido já chegou no frete grátis (vale para o envio normal). */
   freteGratis?: boolean;
 }): Estimativa | null {
   const limpo = limparCep(cep);
@@ -148,8 +146,7 @@ export function estimarEntrega({
           ? loja.preparoDias
           : (item.prazoFornecedor ??
             (item.origem === "internacional" ? loja.internacional.postagem : loja.prazoFornecedorPadrao));
-      const real = item.origem === "estoque" ? (servico === 0 ? cotacao?.rapida : cotacao?.economica) : null;
-      const [tMin, tMax] = real ? [real.diasMin, real.diasMax] : transito(uf, item.origem)[servico];
+      const [tMin, tMax] = transito(uf, item.origem)[servico];
       const itemMin = somarDiasUteis(inicio, preparo.min + tMin);
       const itemMax = somarDiasUteis(inicio, preparo.max + tMax);
       if (itemMin > min) min = itemMin;
@@ -160,19 +157,36 @@ export function estimarEntrega({
 
   const opcoes: OpcaoEntrega[] = [];
   const atendimentoLocal = Boolean(cidadeRegiao) && !temFornecedor;
+  const tabela = regiaoDoFrete(uf);
+  const base = { cep: limpo, uf, cidadeRegiao, regiaoFrete: tabela?.nome ?? null, atendimentoLocal, temFornecedor, temInternacional };
 
   if (atendimentoLocal) {
-    const mesmoDia = cidadeRegiao === "Novo Repartimento";
+    const naCidade = cidadeRegiao === "Novo Repartimento";
     const dataMin = inicio;
-    const dataMax = somarDiasUteis(inicio, mesmoDia ? 1 : 2);
+    const dataMax = somarDiasUteis(inicio, naCidade ? 1 : 2);
+    const chega = chegaATempo(dataMin, dataMax, dataDesejada);
+    if (naCidade) {
+      opcoes.push({
+        id: "retirada",
+        nome: "Retirar na cidade",
+        detalhe: "o lugar e o horário a gente combina pelo WhatsApp",
+        dataMin,
+        dataMax,
+        chega,
+        preco: 0,
+      });
+    }
     opcoes.push({
       id: "local",
-      nome: mesmoDia ? "Entrega na cidade ou retirada" : `Entrega em ${cidadeRegiao}`,
+      nome: naCidade ? "Entrega na cidade" : `Entrega em ${cidadeRegiao}`,
       detalhe: "combinada com você pelo WhatsApp",
       dataMin,
       dataMax,
-      chega: chegaATempo(dataMin, dataMax, dataDesejada),
+      chega,
+      preco: naCidade ? (loja.frete.entregaNaCidade ?? undefined) : undefined,
     });
+    // Em Novo Repartimento não tem por que mandar pelos Correios.
+    if (naCidade) return { ...base, misto: false, opcoes };
   }
 
   // Só peças importadas: um único envio, feito pelo parceiro (não dá para escolher o serviço).
@@ -185,36 +199,31 @@ export function estimarEntrega({
       ...unica,
       chega: chegaATempo(unica.dataMin, unica.dataMax, dataDesejada),
     });
-    return { cep: limpo, uf, cidadeRegiao, atendimentoLocal, temFornecedor, temInternacional, misto: false, opcoes };
+    return { ...base, misto: false, opcoes };
   }
 
-  const rapida = janela(0);
+  // Valor da tabela da região; o envio normal fica grátis quando o pedido chega no valor mínimo.
   const economica = janela(1);
-  opcoes.push({
-    id: "rapida",
-    nome: "Mais rápida",
-    detalhe: cotacao?.rapida?.nome || "SEDEX ou transportadora expressa",
-    ...rapida,
-    chega: chegaATempo(rapida.dataMin, rapida.dataMax, dataDesejada),
-    preco: cotacao?.rapida?.preco,
-  });
+  const valor = tabela ? (freteGratis ? 0 : tabela.valor) : undefined;
+  if (tabela?.expressa) {
+    const rapida = janela(0);
+    opcoes.push({
+      id: "rapida",
+      nome: "Mais rápida",
+      detalhe: "SEDEX ou transportadora expressa",
+      ...rapida,
+      chega: chegaATempo(rapida.dataMin, rapida.dataMax, dataDesejada),
+      preco: tabela.expressa,
+    });
+  }
   opcoes.push({
     id: "economica",
-    nome: "Mais econômica",
-    detalhe: cotacao?.economica?.nome || "PAC ou transportadora econômica",
+    nome: tabela?.expressa ? "Mais econômica" : "Envio com rastreio",
+    detalhe: "Correios ou transportadora",
     ...economica,
     chega: chegaATempo(economica.dataMin, economica.dataMax, dataDesejada),
-    preco: cotacao?.economica ? (freteGratis ? 0 : cotacao.economica.preco) : undefined,
+    preco: valor,
   });
 
-  return {
-    cep: limpo,
-    uf,
-    cidadeRegiao,
-    atendimentoLocal,
-    temFornecedor,
-    temInternacional,
-    misto: temFornecedor && temEstoque,
-    opcoes,
-  };
+  return { ...base, misto: temFornecedor && temEstoque, opcoes };
 }

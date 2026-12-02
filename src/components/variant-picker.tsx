@@ -7,6 +7,7 @@ import type { Produto } from "@/lib/catalogo/tipos";
 import { useMeusTamanhos, useMinhasListas } from "@/lib/favoritos";
 import { formatarPreco } from "@/lib/format";
 import { useHidratado } from "@/lib/local";
+import { loja } from "@/lib/loja";
 import { guiaDoTipo } from "@/lib/medidas";
 import { novoEventoId, rastrear } from "@/lib/medicao";
 import { abrirSacola, linhaDoProduto, useSacola } from "@/lib/sacola";
@@ -303,6 +304,7 @@ export function VariantPicker({ produto, top, children }: Props) {
 
         <DeliveryEstimator
           itens={[{ origem: produto.origem, prazoFornecedor: produto.prazoFornecedor }]}
+          freteGratis={loja.freteGratis.ativo && produto.preco >= loja.freteGratis.aPartirDe}
           notaValor="O valor do frete você vê na sacola, na hora de finalizar."
         />
 

@@ -1,5 +1,16 @@
 // Regras do negócio que aparecem no site. Mude aqui (valores marcados "a confirmar"
 // são sugestões e estão anotados em docs/estado-atual.md).
+import type { UF } from "./frete/cep";
+
+/** Uma linha da tabela de frete: o mesmo valor para qualquer CEP dos estados da região. */
+export type RegiaoFrete = {
+  nome: string;
+  ufs: UF[];
+  /** Envio normal (Correios ou transportadora, com rastreio). */
+  valor: number;
+  /** Opcional: com ele, aparece também a opção "mais rápida" (SEDEX ou expressa). */
+  expressa?: number;
+};
 
 export const loja = {
   /** Frete grátis a partir deste valor (sugestão; a confirmar com o sócio). */
@@ -33,8 +44,23 @@ export const loja = {
     impostoNaEntrega: false as boolean | null,
   },
 
-  /** Embalagem usada na cotação da SuperFrete (caixa pequena de lingerie). */
-  pacote: { alturaCm: 6, larguraCm: 12, comprimentoCm: 17, pesoBaseKg: 0.1, pesoPorPecaKg: 0.15 },
+  /**
+   * Frete por região: "para tal região, tal valor". A Shopify precisa ter a mesma tabela
+   * (Configurações > Envio e entrega), para o pagamento cobrar o que o site mostra. As etiquetas
+   * saem pela SuperFrete. VALORES DE EXEMPLO, a confirmar (ver docs/operacao.md, item 2.7).
+   */
+  frete: {
+    regioes: [
+      { nome: "Pará", ufs: ["PA"], valor: 19.9 },
+      { nome: "Norte", ufs: ["AC", "AM", "AP", "RO", "RR", "TO"], valor: 29.9 },
+      { nome: "Nordeste", ufs: ["AL", "BA", "CE", "MA", "PB", "PE", "PI", "RN", "SE"], valor: 26.9 },
+      { nome: "Centro-Oeste", ufs: ["DF", "GO", "MS", "MT"], valor: 27.9 },
+      { nome: "Sudeste", ufs: ["ES", "MG", "RJ", "SP"], valor: 29.9 },
+      { nome: "Sul", ufs: ["PR", "RS", "SC"], valor: 32.9 },
+    ] as RegiaoFrete[],
+    /** Entrega em Novo Repartimento: valor, ou null para combinar pelo WhatsApp. A retirada é grátis. */
+    entregaNaCidade: null as number | null,
+  },
 
   /**
    * Cidades atendidas pelo WhatsApp com entrega combinada (motoboy ou retirada).

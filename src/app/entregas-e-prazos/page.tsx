@@ -45,19 +45,27 @@ export default function EntregasPage() {
         <h2>{contact.region}</h2>
         <p>
           Mora em {cidades.slice(0, -1).join(", ")} ou {cidades.at(-1)}? Finalize pelo WhatsApp e a gente combina a
-          entrega ou a retirada com você. Em {contact.city}, dá para receber no mesmo dia ou no dia seguinte.
+          entrega ou a retirada com você. Em {contact.city}, a <strong>retirada é grátis</strong> e dá para receber no
+          mesmo dia ou no dia seguinte.
         </p>
 
         <h2>Todo o Brasil</h2>
         <p>
-          Enviamos pelos Correios e por transportadoras parceiras. Na hora de pagar você vê, lado a lado, a opção{" "}
-          <strong>mais rápida</strong> e a <strong>mais econômica</strong>, com o valor e o prazo de cada uma para o seu
-          CEP.
+          Enviamos pelos Correios e por transportadoras parceiras, sempre com código de rastreio. O frete é um valor fixo
+          para cada região:
         </p>
+        <ul>
+          {loja.frete.regioes.map((r) => (
+            <li key={r.nome}>
+              <strong>{r.nome}</strong> ({r.ufs.join(", ")}): {formatarPreco(r.valor)}
+              {r.expressa !== undefined && <> · mais rápida: {formatarPreco(r.expressa)}</>}
+            </li>
+          ))}
+        </ul>
         {loja.freteGratis.ativo && (
           <p>
-            Compras a partir de <strong>{formatarPreco(loja.freteGratis.aPartirDe)}</strong> têm frete grátis na opção
-            econômica.
+            Compras a partir de <strong>{formatarPreco(loja.freteGratis.aPartirDe)}</strong> têm frete grátis
+            {loja.frete.regioes.some((r) => r.expressa !== undefined) ? " no envio normal" : ""}.
           </p>
         )}
 

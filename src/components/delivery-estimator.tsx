@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
 
-import { cotarFreteAction } from "@/app/actions/frete";
 import { formatarPreco } from "@/lib/format";
 import { mascararCep, nomesUF } from "@/lib/frete/cep";
 import { dataCurta, hojeEmBelem, somarDias } from "@/lib/frete/datas";
@@ -10,7 +9,6 @@ import {
   avisoImpostoImportado,
   estimarEntrega,
   type Chegada,
-  type CotacaoReal,
   type Estimativa,
   type ItemPrazo,
 } from "@/lib/frete/estimativa";
@@ -24,38 +22,13 @@ const SELO: Record<Chegada, { texto: string; classe: string }> = {
   nao: { texto: "não chega a tempo", classe: "bg-[#f6e0e0] text-[#8e1426]" },
 };
 
-// Uma cotação por CEP e quantidade, compartilhada entre a página e a sacola.
-const cotacoes = new Map<string, Promise<CotacaoReal | null>>();
-function cotar(cep: string, pecas: number) {
-  const chave = `${cep}:${pecas}`;
-  if (!cotacoes.has(chave)) cotacoes.set(chave, cotarFreteAction(cep, pecas).catch(() => null));
-  return cotacoes.get(chave)!;
-}
-
-/** Cotação real da SuperFrete para o CEP (null enquanto não chega ou se não estiver ligada). */
-function useCotacao(cep: string, pecas: number) {
-  const [resultado, setResultado] = useState<{ chave: string; valor: CotacaoReal | null } | null>(null);
-  const chave = `${cep}:${pecas}`;
-  useEffect(() => {
-    if (cep.length !== 8) return;
-    let ativo = true;
-    cotar(cep, pecas).then((valor) => {
-      if (ativo) setResultado({ chave: `${cep}:${pecas}`, valor });
-    });
-    return () => {
-      ativo = false;
-    };
-  }, [cep, pecas]);
-  return resultado?.chave === chave ? resultado.valor : null;
-}
-
+/** Opções de entrega para o CEP guardado (prazo estimado e frete pela tabela da região). */
 export function useEstimativa(
   itens: ItemPrazo[],
-  { pecas = itens.length, freteGratis = false }: { pecas?: number; freteGratis?: boolean } = {},
+  { freteGratis = false }: { freteGratis?: boolean } = {},
 ): Estimativa | null {
   const [entrega] = useEntrega();
   const hidratado = useHidratado();
-  const cotacao = useCotacao(entrega.cep, Math.max(1, pecas));
   const chave = itens.map((i) => `${i.origem}${i.prazoFornecedor?.min ?? ""}${i.prazoFornecedor?.max ?? ""}`).join(",");
   return useMemo(
     () =>
@@ -64,19 +37,17 @@ export function useEstimativa(
             cep: entrega.cep,
             itens,
             dataDesejada: entrega.dataDesejada || undefined,
-            cotacao,
             freteGratis,
           })
         : null,
     // `chave` resume os itens; recalcular só quando mudam de verdade.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hidratado, entrega.cep, entrega.dataDesejada, chave, cotacao, freteGratis],
+    [hidratado, entrega.cep, entrega.dataDesejada, chave, freteGratis],
   );
 }
 
 type Props = {
   itens: ItemPrazo[];
-  pecas?: number;
   freteGratis?: boolean;
   /** Texto sobre o valor do frete, que muda se o pagamento é pelo site ou pelo WhatsApp. */
   notaValor: string;
@@ -86,14 +57,13 @@ type Props = {
 /** "Quando você precisa receber?": CEP + data, e quais entregas chegam a tempo. */
 export function DeliveryEstimator({
   itens,
-  pecas,
   freteGratis,
   notaValor,
   titulo = "Quando você precisa receber?",
 }: Props) {
   const [entrega, definirEntrega] = useEntrega();
   const hidratado = useHidratado();
-  const estimativa = useEstimativa(itens, { pecas, freteGratis });
+  const estimativa = useEstimativa(itens, { freteGratis });
   const temPreco = estimativa?.opcoes.some((o) => o.preco !== undefined);
   const idCep = useId();
   const idData = useId();
@@ -187,7 +157,9 @@ export function DeliveryEstimator({
             </p>
           )}
           <p className="text-[0.7rem] leading-relaxed text-ink/55">
-            {temPreco ? "Valores e prazos para o seu CEP, em dias úteis." : `Prazos estimados em dias úteis. ${notaValor}`}
+            {temPreco
+              ? `Frete fixo para ${estimativa.regiaoFrete ?? "a sua região"}. Prazos estimados em dias úteis.`
+              : `Prazos estimados em dias úteis. ${notaValor}`}
           </p>
         </div>
       )}

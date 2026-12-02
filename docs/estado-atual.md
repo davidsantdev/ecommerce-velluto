@@ -36,7 +36,7 @@
 | --- | --- |
 | (a) Base com catálogo de demonstração | Feita |
 | (b) Produto, tamanhos, guia de medidas e sacola | Feita (sacola local; checkout Shopify pronto para ligar) |
-| (c) Frete e prazo | Feita (prazos estimados por CEP; valor real liga com o token da SuperFrete) |
+| (c) Frete e prazo | Feita (prazos estimados por CEP; frete fixo por região, tabela em `src/lib/loja.ts`) |
 | (d) Login, minha conta e meus tamanhos | Feita (login/pedidos pela conta da Shopify; tamanhos, favoritos e listas no site) |
 | (e) Lista do chá de lingerie | Feita (criar, link público, presentear, reservar, comprado pelo webhook) |
 | (f) Trocas e páginas institucionais | Feita (textos para o sócio revisar) |
@@ -122,9 +122,9 @@
   no Redis ou em `.data` e vão para a Shopify com `npm run novidades:exportar` (operacao.md, 2.4.1).
 - **Descrição dos produtos:** o site lê o HTML da descrição (parágrafos viram o texto, itens de lista viram os
   detalhes), porque o campo de texto simples da Shopify vem numa linha só.
-- **Frete: SuperFrete (decisão de 02/12/2026).** O site cota em tempo real com o token da SuperFrete. No
-  checkout da Shopify, o plano Basic não aceita frete calculado por app: tabela por região e peso, pedido em
-  rascunho com o valor exato, ou subir de plano. Retirada e entrega na cidade são da própria Shopify.
+- **Frete: valor fixo por região (decisão de 02/12/2026).** "Para tal região, tal valor": tabela em
+  `src/lib/loja.ts`, mostrada no site e repetida na Shopify (o plano Basic não aceita frete calculado por app no
+  pagamento). Etiquetas pela SuperFrete. Em Novo Repartimento, retirada grátis ou entrega na cidade.
   Detalhes em operacao.md, item 2.7.
 - **Pix:** usar o modo "Pix personalizado" do app Mercado Pago (prazo configurável). O modo "sem redirecionamento"
   vence em 7 minutos.
@@ -133,7 +133,9 @@
 
 ## A confirmar com o sócio (está no site como sugestão)
 
-- Frete grátis a partir de **R$ 199** na opção econômica (`src/lib/loja.ts`).
+- Valores do frete por região (`loja.frete` em `src/lib/loja.ts`, hoje de exemplo: Pará R$ 19,90, Norte R$ 29,90,
+  Nordeste R$ 26,90, Centro-Oeste R$ 27,90, Sudeste R$ 29,90, Sul R$ 32,90) e o da entrega em Novo Repartimento.
+- Frete grátis a partir de **R$ 199** no envio normal (`src/lib/loja.ts`).
 - Troca de tamanho em **7 dias**; frete da primeira troca grátis? (hoje o texto diz "a gente combina").
 - "A pessoa que ganhou de presente pode trocar o tamanho" e "reenvio por endereço errado tem frete à parte"
   (página de trocas/entregas).
@@ -152,7 +154,7 @@
       rascunho ("Camisola de cetim com renda"). Falta: terminar as outras 12, enviar todas como rascunho, pôr a tag
       `importado` em todas (Shopify > Produtos > selecionar > Adicionar tags) e o sócio aprovar os preços.
 - [ ] Mercado Pago com Pix "personalizado" e decisão das parcelas (2.6).
-- [ ] Gerar o token da SuperFrete (`SUPERFRETE_TOKEN`) e escolher a saída do frete no checkout (2.7).
+- [ ] Valores do frete por região (os do site são de exemplo) e a mesma tabela na Shopify (2.7).
 - [ ] Pixel e token da API de Conversões (3).
 - [x] GitHub: código enviado em 01/12/2026 para davidsantdev/ecommerce-velluto. Está **público**; o sócio vai
       mudar para privado (Settings > Danger Zone > Change visibility).

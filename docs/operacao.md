@@ -110,25 +110,25 @@ Preço "de/por" (comparar com): só use se o preço "de" foi praticado de verdad
    sugiro até 3x sem juros acima de R$ 150 e o resto com juros, conferindo a taxa no painel do Mercado Pago.
 5. Configurações > **Checkout**: forma de contato **e-mail**; peça **CPF** (necessário para nota e transporte).
 
-### 2.7 Frete: SuperFrete (decidido em 02/12/2026)
-- **Conta e token:** a SuperFrete não tem mensalidade (paga só a etiqueta que emitir). No painel, em
-  **Integrações** > **Desenvolvedores**, gere o token e coloque no `.env.local` (e na Vercel):
-  `SUPERFRETE_TOKEN` e `SUPERFRETE_CONTATO` (um e-mail técnico). Com isso o site mostra o valor real do frete
-  por CEP na página da peça e na sacola (PAC, SEDEX e Mini Envios dos Correios, Jadlog e Loggi; só aparecem os
-  serviços ligados no token). O token não vence; trate como senha.
-- **No checkout da Shopify:** no plano **Basic** a Shopify não deixa app nenhum calcular o frete na hora do
-  pagamento (só nos planos Shopify, Advanced e Plus). Saídas:
-  - **A. Tabela por região e peso (qualquer plano, sem custo):** Configurações > **Envio e entrega** > Perfil
-    geral > zonas (Pará; Norte; Nordeste; Centro-Oeste; Sudeste; Sul) com duas taxas cada, **Mais econômica**
-    e **Mais rápida**, por faixa de peso, com os valores da SuperFrete. E a econômica **grátis** acima de R$ 199.
-  - **B. Valor exato da SuperFrete no pagamento:** o site cota, cria o pedido em rascunho na Shopify com esse
-    frete e manda a cliente pagar (precisa do token da Admin API; ainda não feito).
-  - **C. Subir de plano** e usar o app SuperFrete da Shopify (confirmar com a SuperFrete se o app mostra o frete
-    no checkout; a página do app não diz).
+### 2.7 Frete: valor fixo por região, etiquetas pela SuperFrete (decidido em 02/12/2026)
+- **A tabela:** fica em `src/lib/loja.ts` (`frete.regioes`): Pará, Norte, Nordeste, Centro-Oeste, Sudeste e
+  Sul, com os estados de cada uma e o valor. Dá para pôr um segundo valor, `expressa`, numa região: aí aparece
+  também a opção "mais rápida" (SEDEX). O site mostra a tabela na página da peça, na sacola, na mensagem do
+  WhatsApp, em Entregas e prazos e nas Perguntas frequentes. Os valores atuais são **de exemplo**.
+- **Como chegar nos valores:** no painel da SuperFrete, cote o pacote de sempre (com 1 ou 2 peças) para a
+  capital e para a cidade mais distante de cada região, e use o **maior** valor da região (arredondado), para o
+  frete fixo cobrir a cidade mais cara.
+- **Na Shopify (o pagamento precisa cobrar igual):** Configurações > **Envio e entrega** > Perfil geral > crie
+  uma zona para cada região, com os mesmos estados e o mesmo valor (taxa "Envio com rastreio"; e "Mais rápida",
+  se usar `expressa`). Na taxa normal, ative **grátis em pedidos acima de R$ 199** (`loja.freteGratis`). Mudou um
+  valor? Mude nos dois lugares. (O plano Basic não aceita frete calculado por app no pagamento; por isso a
+  tabela.)
 - **Retirada e entrega na cidade:** em Envio e entrega, ative **Retirada no local** (endereço, horário e
   instruções que vão no e-mail "pedido pronto") e **Entrega local** (CEPs de Novo Repartimento: 68473 e 68474).
-- **Etiquetas:** no painel da SuperFrete (aceita CPF). O app SuperFrete da Shopify lê os pedidos para emitir as
-  etiquetas (conferir no primeiro pedido).
+  No site, quem é de Novo Repartimento vê "Retirar na cidade" (grátis) e "Entrega na cidade" (valor em
+  `frete.entregaNaCidade`, ou combinado pelo WhatsApp).
+- **Etiquetas:** no painel da SuperFrete (sem mensalidade, aceita CPF). O app SuperFrete da Shopify lê os
+  pedidos para emitir as etiquetas (conferir no primeiro pedido).
 
 ### 2.8 E-mails, políticas e domínio
 1. Configurações > **Notificações**: confira que estão em português, coloque o logo e as cores
