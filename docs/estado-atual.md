@@ -55,6 +55,12 @@
   neve. O trenó passa no céu a cada 32 segundos. No celular, o Papai Noel e a rena espiam ao lado do emblema. Desenho
   em `src/components/natal-cena.tsx`, animação em `src/app/natal.css`; `natal.ativo` em `src/lib/site.ts` desliga
   tudo.
+- **Sacolas personalizadas em 3D (início, logo depois das caixas de produtos, 02/12/2026):** as duas estampas
+  do mockup ("na minha era de noiva" e "safada/cansada", que vira "fada casada"), com laços nas laterais e alça
+  de fita de cetim. A cliente gira com o dedo ou o mouse, muda o tamanho (pinça, Ctrl + rodinha ou o controle) e
+  troca a estampa; "quero as minhas" abre o WhatsApp com a estampa escolhida. Feito com three.js, baixado só
+  quando a seção chega perto da tela; fora da tela não gasta nada. Arte em `src/components/sacola-3d/arte.ts`
+  (letras já convertidas em desenho em `glifos.ts`: Fraunces, Amatic SC e Jost).
 - **Categorias do menu (pedido da Amanda, 01/12/2026):** Lingerie, Pijamas, Camisolas, Personalizados,
   Linha Sex Shop e Beachwear (por último). Pijamas, Camisolas e as outras juntam as peças pelo tipo; Personalizados
   depende da coleção `personalizados` na Shopify (falta criar). Sleepwear, Linha noiva e Linha premium saíram do

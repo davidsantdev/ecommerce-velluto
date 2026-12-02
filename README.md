@@ -25,4 +25,5 @@ npm run verificar    # tipos + lint + build
 | Lista do chá | `src/app/cha-de-lingerie/`, `src/lib/servidor/listas.ts` |
 | Medição (cookies, Pixel, UTMs, API de Conversões) | `src/lib/medicao.ts`, `src/components/tracking.tsx`, `src/lib/servidor/meta-capi.ts` |
 | Webhooks da Shopify | `src/app/api/webhooks/shopify/route.ts` |
+| Sacolas em 3D (início) | `src/components/sacola-3d/`, `src/components/home/sacolas-3d.tsx` |
 | Visual e animações | `src/app/globals.css`, `src/app/motion.css`, `src/app/natal.css`, `src/components/` |

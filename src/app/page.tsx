@@ -8,6 +8,7 @@ import { InstagramFeed } from "@/components/home/instagram-feed";
 import { Occasions } from "@/components/home/occasions";
 import { ProductRails } from "@/components/home/product-rails";
 import { Quote } from "@/components/home/quote";
+import { Sacolas3D } from "@/components/home/sacolas-3d";
 import { NatalSection } from "@/components/natal";
 import { jsonLdLoja, scriptJsonLd } from "@/lib/seo";
 
@@ -19,6 +20,7 @@ export default function Home() {
       <Hero />
       <CategoryCircles />
       <ProductRails />
+      <Sacolas3D />
       <NatalSection />
       <FeaturedProducts />
       <Occasions />
