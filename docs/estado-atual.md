@@ -1,6 +1,6 @@
 # Estado atual: loja Donna Velluto
 
-Última atualização: 01/12/2026. Passo a passo de configuração e do dia a dia: [operacao.md](operacao.md).
+Última atualização: 02/12/2026. Passo a passo de configuração e do dia a dia: [operacao.md](operacao.md).
 
 ## Resumo
 
@@ -55,6 +55,10 @@
   neve. O trenó passa no céu a cada 32 segundos. No celular, o Papai Noel e a rena espiam ao lado do emblema. Desenho
   em `src/components/natal-cena.tsx`, animação em `src/app/natal.css`; `natal.ativo` em `src/lib/site.ts` desliga
   tudo.
+- **Categorias do menu (pedido da Amanda, 01/12/2026):** Lingerie, Pijamas, Camisolas, Personalizados,
+  Linha Sex Shop e Beachwear (por último). Pijamas, Camisolas e as outras juntam as peças pelo tipo; Personalizados
+  depende da coleção `personalizados` na Shopify (falta criar). Sleepwear, Linha noiva e Linha premium saíram do
+  menu. Fica para depois: categoria "Sacolas personalizadas" com PDF liberado após o pagamento.
 - **Coleções** com seções em círculos no topo (Conjuntos, Sutiãs e tops, Bodies...; o link guarda a seção em
   `?secao=`), filtros (tamanho, cor, preço, só pronta entrega) e ordenação. **Busca.**
 - **Categorias (`/categorias`):** lista de categorias à esquerda e as seções da escolhida à direita, em círculos

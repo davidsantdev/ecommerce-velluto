@@ -84,7 +84,12 @@ export type Colecao = {
   grupo: "categoria" | "ocasiao";
   imagem?: Imagem;
   adulto?: boolean;
-  /** Existe na Shopify mas não aparece nos menus. */
+  /**
+   * Categoria que junta sozinha as peças destes tipos (ex.: Pijamas = pijamas e robes), além das que
+   * estiverem na coleção de mesmo identificador na Shopify.
+   */
+  tipos?: TipoPeca[];
+  /** Existe (na Shopify ou por link antigo) mas não aparece nos menus. */
   oculta?: boolean;
   /** false = fica fora de "para cada momento" na página inicial (ex.: datas sazonais). */
   naInicio?: boolean;

@@ -47,7 +47,7 @@ export const natal = {
       icon: "nightgown",
       title: "pras noites de festa.",
       text: "pijamas de cetim e camisolas pra deixar as noites de fim de ano ainda mais especiais.",
-      href: "/colecoes/sleepwear",
+      href: "/colecoes/pijamas",
     },
     {
       icon: "bow",

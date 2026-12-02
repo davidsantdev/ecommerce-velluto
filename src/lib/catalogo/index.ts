@@ -9,10 +9,27 @@ import type { Colecao, Imagem, Produto } from "./tipos";
 export type { Colecao, Produto } from "./tipos";
 export { nomesTipo } from "./nomes";
 
+// Categorias que juntam as peças pelo tipo (Pijamas, Camisolas...).
+const PELO_TIPO = colecoesDemo.filter((c) => c.tipos && !c.oculta);
+
+/**
+ * Põe a peça nas categorias do seu tipo, antes das coleções da Shopify (a primeira é a do caminho
+ * "início • pijamas" na página do produto). Peça de categoria +18 vira +18.
+ */
+function comCategorias(produto: Produto): Produto {
+  const categorias = PELO_TIPO.filter((c) => c.tipos!.includes(produto.tipo));
+  if (categorias.length === 0) return produto;
+  return {
+    ...produto,
+    colecoes: [...new Set([...categorias.map((c) => c.handle), ...produto.colecoes])],
+    adulto: produto.adulto || categorias.some((c) => c.adulto),
+  };
+}
+
 async function todosProdutos(): Promise<Produto[]> {
-  if (!shopifyAtivo) return produtosDemo;
+  if (!shopifyAtivo) return produtosDemo.map(comCategorias);
   try {
-    return await produtosDaShopify();
+    return (await produtosDaShopify()).map(comCategorias);
   } catch (erro) {
     console.error("[catalogo] falha ao ler a Shopify:", erro);
     return [];
@@ -90,8 +107,9 @@ export async function departamentos(): Promise<Departamento[]> {
 export type Atalho = { href: string; titulo: string; imagem?: Imagem };
 
 /**
- * Círculos da página inicial: primeiro as seções (Conjuntos, Sutiãs...), depois as linhas e as ocasiões.
- * As seções só aparecem quando há peça daquele tipo. Nada +18.
+ * Círculos da página inicial: primeiro as seções (Conjuntos, Sutiãs...), depois as categorias que não
+ * saem de um tipo de peça (Personalizados) e as ocasiões. Seções e categorias só aparecem quando têm
+ * peça. Nada +18.
  */
 export async function atalhosDaInicio(): Promise<Atalho[]> {
   const [deps, ocasioes, produtos] = await Promise.all([
@@ -112,9 +130,8 @@ export async function atalhosDaInicio(): Promise<Atalho[]> {
       atalhos.push({ href: `/colecoes/${d.colecao.handle}?secao=${s.tipo}`, titulo: s.titulo, imagem: s.imagem });
     }
   }
-  // Linhas que não são de um tipo de peça só (noiva, premium) e as ocasiões.
-  const linhas = deps.filter((d) => ["noiva", "premium"].includes(d.colecao.handle)).map((d) => d.colecao);
-  for (const c of [...linhas, ...ocasioes]) {
+  const avulsas = deps.filter((d) => !d.colecao.tipos && d.total > 0).map((d) => d.colecao);
+  for (const c of [...avulsas, ...ocasioes]) {
     atalhos.push({ href: `/colecoes/${c.handle}`, titulo: c.titulo, imagem: fotoDa(c) });
   }
   return atalhos;

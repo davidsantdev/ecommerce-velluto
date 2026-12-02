@@ -57,7 +57,7 @@ export default function TermosPage() {
         <h2>Uso do site</h2>
         <p>
           As fotos, os textos e a marca {site.marca} são nossos e não podem ser copiados sem autorização. Os produtos da
-          seção sexshop são para maiores de 18 anos.
+          Linha Sex Shop são para maiores de 18 anos.
         </p>
 
         <h2>Privacidade</h2>

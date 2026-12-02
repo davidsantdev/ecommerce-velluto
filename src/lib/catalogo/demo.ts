@@ -103,16 +103,73 @@ function produto({ esgotados: lista = [], tamanhos = TAM_ROUPA, imagens = [], or
   };
 }
 
+/**
+ * Coleções do site, na ordem do menu. As categorias seguem a lista da Amanda (01/12/2026): Lingerie,
+ * Pijamas, Camisolas, Personalizados, Linha Sex Shop e Beachwear por último (ainda sem moda praia).
+ * Com `tipos`, a categoria junta sozinha as peças daquele "Tipo de produto", além das que estiverem na
+ * coleção de mesmo identificador na Shopify.
+ */
 export const colecoesDemo: Colecao[] = [
   {
     handle: "lingerie",
     titulo: "Lingerie",
     script: "coleção",
     curto: "lingerie",
-    descricao: "conjuntos, rendas e bordados.",
+    descricao: "seleção de lingeries, conjuntos íntimos e peças que valorizam a feminilidade.",
     grupo: "categoria",
     imagem: FOTOS.eleonor,
+    tipos: ["conjunto", "sutia", "calcinha", "body", "corpete"],
   },
+  {
+    handle: "pijamas",
+    titulo: "Pijamas",
+    script: "coleção",
+    curto: "pijamas",
+    descricao: "pijamas e peças de dormir, do básico ao sofisticado.",
+    grupo: "categoria",
+    imagem: FOTOS.pijamas,
+    tipos: ["pijama", "robe"],
+  },
+  {
+    handle: "camisolas",
+    titulo: "Camisolas",
+    script: "coleção",
+    curto: "camisolas",
+    descricao: "camisolas em diferentes modelos, com delicadeza, charme e sensualidade.",
+    grupo: "categoria",
+    tipos: ["camisola", "slip"],
+  },
+  {
+    // Sem tipo de peça próprio: entra o que estiver na coleção "personalizados" da Shopify.
+    handle: "personalizados",
+    titulo: "Personalizados",
+    script: "peças",
+    curto: "personalizadas",
+    descricao: "peças personalizadas com detalhes exclusivos e opções de personalização.",
+    grupo: "categoria",
+  },
+  {
+    handle: "sexshop",
+    titulo: "Linha Sex Shop",
+    script: "linha",
+    curto: "sex shop",
+    descricao:
+      "produtos íntimos e acessórios sensuais para explorar novas experiências e despertar desejos. para maiores de 18 anos.",
+    grupo: "categoria",
+    adulto: true,
+    tipos: ["sensual"],
+  },
+  {
+    // O identificador continua "moda-praia" (é o da coleção na Shopify).
+    handle: "moda-praia",
+    titulo: "Beachwear",
+    script: "coleção",
+    curto: "beachwear",
+    descricao: "biquínis, maiôs, saídas de praia e acessórios de moda praia.",
+    grupo: "categoria",
+    tipos: ["biquini", "maio", "saida-de-praia"],
+  },
+  // Fora do menu desde 01/12/2026. As páginas continuam no ar para quem tiver o link.
   {
     handle: "sleepwear",
     titulo: "Sleepwear",
@@ -121,14 +178,7 @@ export const colecoesDemo: Colecao[] = [
     descricao: "pijamas, camisolas e slips.",
     grupo: "categoria",
     imagem: FOTOS.pijamas,
-  },
-  {
-    handle: "moda-praia",
-    titulo: "Moda praia",
-    script: "coleção",
-    curto: "swimwear",
-    descricao: "biquínis, maiôs e saídas de praia.",
-    grupo: "categoria",
+    oculta: true,
   },
   {
     handle: "noiva",
@@ -138,6 +188,7 @@ export const colecoesDemo: Colecao[] = [
     descricao: "a delicadeza e elegância dos conjuntos brancos.",
     grupo: "categoria",
     imagem: FOTOS.noiva,
+    oculta: true,
   },
   {
     handle: "premium",
@@ -147,15 +198,7 @@ export const colecoesDemo: Colecao[] = [
     descricao: "peças sofisticadas, com acabamentos especiais e elegância em cada detalhe.",
     grupo: "categoria",
     imagem: FOTOS.premium,
-  },
-  {
-    handle: "sexshop",
-    titulo: "Sexshop",
-    script: "espaço",
-    curto: "sexshop",
-    descricao: "produtos íntimos para despertar novas sensações. para maiores de 18 anos.",
-    grupo: "categoria",
-    adulto: true,
+    oculta: true,
   },
   {
     handle: "cha-de-lingerie",

@@ -6,7 +6,7 @@ import { departamentos, listarColecoes } from "@/lib/catalogo";
 
 export const metadata: Metadata = {
   title: "Categorias",
-  description: "Todas as seções da VELLUTO: conjuntos, sutiãs, bodies, camisolas, pijamas, robes, moda praia e mais.",
+  description: "Todas as seções da VELLUTO: lingerie, pijamas, camisolas, personalizados e beachwear.",
 };
 
 export default async function CategoriasPage() {
